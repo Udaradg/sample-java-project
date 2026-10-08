@@ -13,6 +13,12 @@ to ship. Scores five upstream reports against externalized weights and hard gate
 **`docs/agent_output/03-development/`, `docs/agent_output/04-verify/` and
 `docs/agent_output/05-test-gate/` are read-only input.** Nothing here writes to them.
 
+The QA and build inputs both come from stage 05's `test-report_<id>.md` (`Test Gate` and the
+baseline-relative `Build`), read through `reviewGateFor()` in
+`05a-test-scope-planner/scripts/lib/test-context.js`. They count as present only when stage 05 says
+`PROCEED_TO_AUDIT` or a human `Accepted` an escalated developer hand-off — an `Assigned` (03 is
+fixing it) or `Escalated` hand-off keeps the story out of arbitration.
+
 ## How scoring works
 
 `compute-score.js` is fully deterministic: two hard gates (acceptance-check `NOT_SATISFIED`, build

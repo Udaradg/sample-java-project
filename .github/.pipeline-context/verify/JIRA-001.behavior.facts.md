@@ -1,6 +1,6 @@
 # Behavior Guard Facts — JIRA-001
 
-_Collected 2026-09-22T04:13:01.868Z. Materials and a mechanical signature diff only — the in-scope/out-of-scope judgment is yours._
+_Collected 2026-10-08T17:18:23.845Z. Materials and a mechanical signature diff only — the in-scope/out-of-scope judgment is yours._
 
 **Story:** Add pagination, sorting and filtering to the employee listing endpoint
 
@@ -15,6 +15,7 @@ Planned changes:
 - `src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java`
 - `src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java`
 - `src/main/java/com/example/migrationdemo/service/EmployeeService.java`
+- `src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java`
 
 ## 2. Method signature diff (mechanical, not authoritative)
 
@@ -37,7 +38,7 @@ Planned changes:
             HttpHeaders headers,
             HttpStatusCode status,
             WebRequest request)`, `public handleGenericException(Exception ex, HttpServletRequest request)`
-- Added: `public handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest request)`
+- Added: `protected handleTypeMismatch(TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request)`, `public handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest request)`
 - Removed: _none_
 
 ### `src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java`
@@ -52,11 +53,17 @@ Planned changes:
 - Added: `public getAllEmployees(Pageable pageable, String department, Boolean active)`, `private buildFilterSpecification(String department, Boolean active)`
 - Removed: _none_
 
+### `src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java`
+
+- Unchanged: _none_
+- Added: _none_
+- Removed: _none_
+
 ## 3. The diff
 
 ```diff
 diff --git a/src/main/java/com/example/migrationdemo/controller/EmployeeController.java b/src/main/java/com/example/migrationdemo/controller/EmployeeController.java
-index 5431e8a..1740952 100644
+index 5431e8a..145232c 100644
 --- a/src/main/java/com/example/migrationdemo/controller/EmployeeController.java
 +++ b/src/main/java/com/example/migrationdemo/controller/EmployeeController.java
 @@ -3,19 +3,28 @@ package com.example.migrationdemo.controller;
@@ -88,7 +95,7 @@ index 5431e8a..1740952 100644
      private final EmployeeService employeeService;
  
      public EmployeeController(EmployeeService employeeService) {
-@@ -29,11 +38,43 @@ public class EmployeeController {
+@@ -29,11 +38,46 @@ public class EmployeeController {
      }
  
      @GetMapping
@@ -107,6 +114,9 @@ index 5431e8a..1740952 100644
  
 +    private Pageable buildPageable(int page, int size, String sort) {
 +        int clampedSize = Math.min(size, MAX_PAGE_SIZE);
++        if ((long) page * clampedSize > Integer.MAX_VALUE) {
++            throw new IllegalArgumentException("Page number is too large");
++        }
 +        if (sort == null || sort.isBlank()) {
 +            return PageRequest.of(page, clampedSize);
 +        }
@@ -205,10 +215,48 @@ index 0000000..d3f05ed
 +
 +}
 diff --git a/src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java b/src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java
-index 1590ff0..ab0aa44 100644
+index 1590ff0..9e12b43 100644
 --- a/src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java
 +++ b/src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java
-@@ -65,6 +65,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+@@ -1,6 +1,7 @@
+ package com.example.migrationdemo.exception;
+ 
+ import jakarta.servlet.http.HttpServletRequest;
++import org.springframework.beans.TypeMismatchException;
+ import org.springframework.http.HttpHeaders;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.HttpStatusCode;
+@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
+ import org.springframework.web.bind.annotation.RestControllerAdvice;
+ import org.springframework.web.context.request.ServletWebRequest;
+ import org.springframework.web.context.request.WebRequest;
++import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+ 
+ import java.time.LocalDateTime;
+@@ -42,6 +44,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+     }
+ 
++    @Override
++    protected ResponseEntity<Object> handleTypeMismatch(
++            TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
++        String parameter = ex instanceof MethodArgumentTypeMismatchException mismatch
++                ? mismatch.getName()
++                : ex.getPropertyName();
++        ErrorResponse errorResponse = new ErrorResponse(
++                LocalDateTime.now(),
++                HttpStatus.BAD_REQUEST.value(),
++                "Bad Request",
++                "Invalid value for parameter '" + parameter + "'",
++                ((ServletWebRequest) request).getRequest().getRequestURI());
++        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
++    }
++
+     @Override
+     protected ResponseEntity<Object> handleMethodArgumentNotValid(
+             MethodArgumentNotValidException ex,
+@@ -65,6 +82,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
          return handleExceptionInternal(ex, errorResponse, headers, status, request);
      }
  
@@ -249,10 +297,10 @@ index 6b222a7..344230d 100644
      Optional<Employee> findByEmployeeNumber(String employeeNumber);
  
 diff --git a/src/main/java/com/example/migrationdemo/service/EmployeeService.java b/src/main/java/com/example/migrationdemo/service/EmployeeService.java
-index d2f7538..fc56750 100644
+index d2f7538..76fbd0a 100644
 --- a/src/main/java/com/example/migrationdemo/service/EmployeeService.java
 +++ b/src/main/java/com/example/migrationdemo/service/EmployeeService.java
-@@ -3,15 +3,21 @@ package com.example.migrationdemo.service;
+@@ -3,16 +3,23 @@ package com.example.migrationdemo.service;
  import com.example.migrationdemo.dto.EmployeeCreateRequest;
  import com.example.migrationdemo.dto.EmployeeResponse;
  import com.example.migrationdemo.dto.EmployeeUpdateRequest;
@@ -272,9 +320,11 @@ index d2f7538..fc56750 100644
  import java.math.BigDecimal;
 +import java.util.ArrayList;
  import java.util.List;
++import java.util.Locale;
  import java.util.stream.Collectors;
  
-@@ -51,6 +57,35 @@ public class EmployeeService {
+ @Service
+@@ -51,6 +58,37 @@ public class EmployeeService {
                  .collect(Collectors.toList());
      }
  
@@ -297,8 +347,10 @@ index d2f7538..fc56750 100644
 +    private Specification<Employee> buildFilterSpecification(String department, Boolean active) {
 +        return (root, query, criteriaBuilder) -> {
 +            List<Predicate> predicates = new ArrayList<>();
-+            if (department != null) {
-+                predicates.add(criteriaBuilder.equal(root.get("department"), department));
++            if (department != null && !department.isBlank()) {
++                predicates.add(criteriaBuilder.equal(
++                        criteriaBuilder.lower(root.get("department")),
++                        department.trim().toLowerCase(Locale.ROOT)));
 +            }
 +            if (active != null) {
 +                predicates.add(criteriaBuilder.equal(root.get("active"), active));
@@ -310,6 +362,50 @@ index d2f7538..fc56750 100644
      @Transactional(readOnly = true)
      public EmployeeResponse getEmployeeById(Long id) {
          Employee employee = employeeRepository.findById(id)
+diff --git a/src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java b/src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java
+index 396552a..57f9a00 100644
+--- a/src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java
++++ b/src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java
+@@ -3,6 +3,7 @@ package com.example.migrationdemo.controller;
+ import com.example.migrationdemo.config.SecurityConfig;
+ import com.example.migrationdemo.dto.EmployeeCreateRequest;
+ import com.example.migrationdemo.dto.EmployeeResponse;
++import com.example.migrationdemo.dto.PageResponse;
+ import com.example.migrationdemo.exception.EmployeeNotFoundException;
+ import com.example.migrationdemo.service.EmployeeService;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+@@ -11,12 +12,14 @@ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+ import org.springframework.boot.test.mock.mockito.MockBean;
+ import org.springframework.context.annotation.Import;
++import org.springframework.data.domain.Pageable;
+ import org.springframework.http.MediaType;
+ import org.springframework.security.test.context.support.WithMockUser;
+ import org.springframework.test.web.servlet.MockMvc;
+ 
+ import java.math.BigDecimal;
+ import java.time.LocalDateTime;
++import java.util.List;
+ 
+ import static org.mockito.ArgumentMatchers.any;
+ import static org.mockito.Mockito.when;
+@@ -40,9 +43,15 @@ class EmployeeControllerTest {
+     @Test
+     @WithMockUser
+     void testGetAllEmployees_Success() throws Exception {
++        when(employeeService.getAllEmployees(any(Pageable.class), any(), any()))
++                .thenReturn(new PageResponse<>(List.of(), 0, 20, 0, 0));
++
+         mockMvc.perform(get("/api/v1/employees"))
+                 .andExpect(status().isOk())
+-                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
++                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
++                .andExpect(jsonPath("$.content").isArray())
++                .andExpect(jsonPath("$.page").value(0))
++                .andExpect(jsonPath("$.size").value(20));
+     }
+ 
+     @Test
 ```
 
 ## 4. Pre-change vs patched source, side by side
@@ -451,6 +547,9 @@ public class EmployeeController {
 
     private Pageable buildPageable(int page, int size, String sort) {
         int clampedSize = Math.min(size, MAX_PAGE_SIZE);
+        if ((long) page * clampedSize > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Page number is too large");
+        }
         if (sort == null || sort.isBlank()) {
             return PageRequest.of(page, clampedSize);
         }
@@ -693,6 +792,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 package com.example.migrationdemo.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -702,6 +802,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.LocalDateTime;
@@ -732,6 +833,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ex.getMessage(),
                 request.getRequestURI());
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        String parameter = ex instanceof MethodArgumentTypeMismatchException mismatch
+                ? mismatch.getName()
+                : ex.getPropertyName();
+        ErrorResponse errorResponse = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                "Invalid value for parameter '" + parameter + "'",
+                ((ServletWebRequest) request).getRequest().getRequestURI());
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
     @Override
@@ -1062,6 +1178,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -1119,8 +1236,10 @@ public class EmployeeService {
     private Specification<Employee> buildFilterSpecification(String department, Boolean active) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (department != null) {
-                predicates.add(criteriaBuilder.equal(root.get("department"), department));
+            if (department != null && !department.isBlank()) {
+                predicates.add(criteriaBuilder.equal(
+                        criteriaBuilder.lower(root.get("department")),
+                        department.trim().toLowerCase(Locale.ROOT)));
             }
             if (active != null) {
                 predicates.add(criteriaBuilder.equal(root.get("active"), active));
@@ -1201,6 +1320,341 @@ public class EmployeeService {
                 .stream()
                 .map(employeeMapper::toResponse)
                 .collect(Collectors.toList());
+    }
+
+}
+
+```
+
+</details>
+
+### `src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java`
+
+<details><summary>Pre-change</summary>
+
+```java
+package com.example.migrationdemo.controller;
+
+import com.example.migrationdemo.config.SecurityConfig;
+import com.example.migrationdemo.dto.EmployeeCreateRequest;
+import com.example.migrationdemo.dto.EmployeeResponse;
+import com.example.migrationdemo.exception.EmployeeNotFoundException;
+import com.example.migrationdemo.service.EmployeeService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(EmployeeController.class)
+@Import(SecurityConfig.class)
+class EmployeeControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private EmployeeService employeeService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    @WithMockUser
+    void testGetAllEmployees_Success() throws Exception {
+        mockMvc.perform(get("/api/v1/employees"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    void testGetAllEmployees_Unauthorized() throws Exception {
+        mockMvc.perform(get("/api/v1/employees"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void testGetAllEmployees_WithBasicAuth() throws Exception {
+        mockMvc.perform(get("/api/v1/employees")
+                .with(httpBasic("demo", "demo123")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser
+    void testGetEmployeeById_Success() throws Exception {
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now());
+
+        when(employeeService.getEmployeeById(1L)).thenReturn(response);
+
+        mockMvc.perform(get("/api/v1/employees/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.employeeNumber").value("EMP001"));
+    }
+
+    @Test
+    @WithMockUser
+    void testGetEmployeeById_NotFound() throws Exception {
+        when(employeeService.getEmployeeById(999L))
+                .thenThrow(new EmployeeNotFoundException(999L));
+
+        mockMvc.perform(get("/api/v1/employees/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser
+    void testCreateEmployee_Success() throws Exception {
+        EmployeeCreateRequest request = new EmployeeCreateRequest(
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"));
+
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now());
+
+        when(employeeService.createEmployee(any())).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    @WithMockUser
+    void testCreateEmployee_InvalidRequest() throws Exception {
+        EmployeeCreateRequest request = new EmployeeCreateRequest(
+                "", // Empty employee number
+                "John",
+                "Doe",
+                "invalid-email", // Invalid email
+                "Technology",
+                new BigDecimal("85000.00"));
+
+        mockMvc.perform(post("/api/v1/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testActuatorHealth_Public() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void testActuatorInfo_Public() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isOk());
+    }
+
+}
+
+```
+
+</details>
+
+<details><summary>Patched</summary>
+
+```java
+package com.example.migrationdemo.controller;
+
+import com.example.migrationdemo.config.SecurityConfig;
+import com.example.migrationdemo.dto.EmployeeCreateRequest;
+import com.example.migrationdemo.dto.EmployeeResponse;
+import com.example.migrationdemo.dto.PageResponse;
+import com.example.migrationdemo.exception.EmployeeNotFoundException;
+import com.example.migrationdemo.service.EmployeeService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(EmployeeController.class)
+@Import(SecurityConfig.class)
+class EmployeeControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private EmployeeService employeeService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    @WithMockUser
+    void testGetAllEmployees_Success() throws Exception {
+        when(employeeService.getAllEmployees(any(Pageable.class), any(), any()))
+                .thenReturn(new PageResponse<>(List.of(), 0, 20, 0, 0));
+
+        mockMvc.perform(get("/api/v1/employees"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20));
+    }
+
+    @Test
+    void testGetAllEmployees_Unauthorized() throws Exception {
+        mockMvc.perform(get("/api/v1/employees"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void testGetAllEmployees_WithBasicAuth() throws Exception {
+        mockMvc.perform(get("/api/v1/employees")
+                .with(httpBasic("demo", "demo123")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser
+    void testGetEmployeeById_Success() throws Exception {
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now());
+
+        when(employeeService.getEmployeeById(1L)).thenReturn(response);
+
+        mockMvc.perform(get("/api/v1/employees/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.employeeNumber").value("EMP001"));
+    }
+
+    @Test
+    @WithMockUser
+    void testGetEmployeeById_NotFound() throws Exception {
+        when(employeeService.getEmployeeById(999L))
+                .thenThrow(new EmployeeNotFoundException(999L));
+
+        mockMvc.perform(get("/api/v1/employees/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser
+    void testCreateEmployee_Success() throws Exception {
+        EmployeeCreateRequest request = new EmployeeCreateRequest(
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"));
+
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "EMP001",
+                "John",
+                "Doe",
+                "john@example.com",
+                "Technology",
+                new BigDecimal("85000.00"),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now());
+
+        when(employeeService.createEmployee(any())).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    @WithMockUser
+    void testCreateEmployee_InvalidRequest() throws Exception {
+        EmployeeCreateRequest request = new EmployeeCreateRequest(
+                "", // Empty employee number
+                "John",
+                "Doe",
+                "invalid-email", // Invalid email
+                "Technology",
+                new BigDecimal("85000.00"));
+
+        mockMvc.perform(post("/api/v1/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testActuatorHealth_Public() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void testActuatorInfo_Public() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isOk());
     }
 
 }

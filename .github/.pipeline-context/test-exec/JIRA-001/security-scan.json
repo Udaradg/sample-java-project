@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-10-08T17:48:11.720Z",
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "rules_file": ".github/skills/05d-security-tester/rules.json",
+  "rules_applied": {
+    "diff": 13,
+    "posture": 5
+  },
+  "dependencies_checked": true,
+  "new": [
+    {
+      "rule": "SEC-ORDER-BY-INPUT",
+      "title": "User-controlled sort property",
+      "severity": "low",
+      "file": "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+      "line": 78,
+      "snippet": "return PageRequest.of(page, clampedSize, Sort.by(sortDirection, field));",
+      "message": "A sort property appears to come from request input. Unvalidated sort fields can reach ORDER BY.",
+      "fix": "Check the property against an explicit allow-list before building the Sort (and test it with an unknown field)."
+    },
+    {
+      "rule": "SEC-ERROR-ECHO",
+      "title": "Exception message returned to the client",
+      "severity": "low",
+      "file": "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+      "line": 92,
+      "snippet": "ex.getMessage(),",
+      "message": "An exception message is passed through to a response. It can echo request input or leak internals.",
+      "fix": "Return a fixed, user-safe message; keep the exception detail in the logs. Make sure a test asserts no internals leak."
+    }
+  ],
+  "preexisting": [
+    {
+      "rule": "POSTURE-H2-CONSOLE",
+      "title": "H2 web console enabled",
+      "severity": "medium",
+      "file": "src/main/resources/application.yml",
+      "line": 20,
+      "snippet": "h2: console: enabled: true",
+      "message": "The H2 web console is enabled in the main application configuration."
+    },
+    {
+      "rule": "POSTURE-PERMIT-ANY",
+      "title": "Catch-all permitAll rule",
+      "severity": "medium",
+      "file": "src/main/java/com/example/migrationdemo/config/SecurityConfig.java",
+      "line": 36,
+      "snippet": "anyRequest().permitAll()",
+      "message": "Any path not matched earlier (for example /h2-console or extra actuator endpoints) is public."
+    },
+    {
+      "rule": "POSTURE-ACTUATOR",
+      "title": "Extra actuator endpoints / full health details exposed",
+      "severity": "low",
+      "file": "src/main/resources/application.yml",
+      "line": 33,
+      "snippet": "include: health,info,metrics",
+      "message": "Metrics and/or full health details are exposed over HTTP."
+    },
+    {
+      "rule": "POSTURE-CSRF",
+      "title": "CSRF disabled",
+      "severity": "low",
+      "file": "src/main/java/com/example/migrationdemo/config/SecurityConfig.java",
+      "line": 31,
+      "snippet": "csrf(csrf -> csrf.disable())",
+      "message": "CSRF protection is disabled for the whole application (acceptable only for a stateless API)."
+    },
+    {
+      "rule": "POSTURE-DEFAULT-CREDENTIALS",
+      "title": "Built-in demo credentials",
+      "severity": "low",
+      "file": "src/main/java/com/example/migrationdemo/config/SecurityConfig.java",
+      "line": 46,
+      "snippet": ".password(passwordEncoder.encode(\"demo123\"))",
+      "message": "An in-memory user with a hard-coded password is defined."
+    }
+  ],
+  "counts": {
+    "low": 2
+  }
+}

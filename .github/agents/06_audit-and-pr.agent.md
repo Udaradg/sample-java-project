@@ -52,11 +52,15 @@ mechanically by the render script, not by a judgment call about whether to menti
 
 ## Default behaviour
 
-With no argument: **Arbitrate** every change whose five upstream reports
-(`docs/agent_output/04-verify/acceptance_<id>.md`, `edgecase_<id>.md`, `behavior_<id>.md`,
-`docs/agent_output/05-test-gate/qa_<id>.md`, `docs/agent_output/05-test-gate/build_<id>.md`) all
-exist; then **write up** every change that now has a rendered verdict. Narrow to one story only
-when named — note (not block, since discovery isn't a gate) if any upstream report is still missing.
+With no argument: **Arbitrate** every change whose five upstream inputs are ready — the three
+verification reports (`docs/agent_output/04-verify/acceptance_<id>.md`, `edgecase_<id>.md`,
+`behavior_<id>.md`) and stage 05's story test report
+(`docs/agent_output/05-test-gate/test-report_<id>.md`, which supplies both the QA input — its
+`Test Gate` — and the build input — its baseline-relative `Build`). Stage 05 counts as ready only
+when its report says `PROCEED_TO_AUDIT`, or a human `Accepted` an escalated hand-off; a developer
+hand-off that is `Assigned` (03 is fixing it) or `Escalated` keeps the story out of arbitration. Then **write up** every
+change that now has a rendered verdict. Narrow to one story only when named — note (not block, since
+discovery isn't a gate) if any upstream input is still missing or waiting on a human.
 
 ## Approach
 
@@ -80,8 +84,10 @@ when named — note (not block, since discovery isn't a gate) if any upstream re
 3. Per change, read `.github/.pipeline-context/scribe/<id>.chain.facts.md` in full. Write
    `.github/.pipeline-context/scribe/<id>.content.json` per `templates/content.schema.json`: an
    `audit_narrative` where every claim links to its source document, a `pr_title`, `pr_summary`
-   bullets, and `pr_test_plan` bullets drawn from what the QA and build gates actually ran (and what
-   they could not, e.g. anything needing a live dependency this sandbox doesn't have).
+   bullets, and `pr_test_plan` bullets drawn from what stage 05 actually ran — its acceptance-criteria
+   table, security/performance/reliability results, regression and build — and what it could not
+   (its skipped levels and residual risks, e.g. anything needing a live dependency this sandbox
+   doesn't have).
 4. `node scripts/render-scribe.js --all` — writes both files and the
    `docs/agent_output/06-ship/README.md` index.
 5. Re-run `list-scribe-workload.js` and confirm every change shows "pr + audit written".

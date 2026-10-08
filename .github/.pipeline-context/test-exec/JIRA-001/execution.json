@@ -1,0 +1,1481 @@
+{
+  "generatedAt": "2026-10-08T17:18:37.383Z",
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "tests_fingerprint": "233f29f3e2ca",
+  "environment": {
+    "node": "v24.15.0",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18 LTS",
+    "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+    "docker": "server 29.1.3",
+    "dockerAvailable": true,
+    "platform": "win32 x64"
+  },
+  "worktree_root": "C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec",
+  "new_test_files": [
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001AcceptanceTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest",
+      "methods": [
+        "ac1_noParams_returnsFirstPageWithDefaultSize20",
+        "ac1_sizeAbove100_isClampedTo100",
+        "ac1_explicitPageAndSize_returnsRequestedSlice",
+        "ac2_sortBySalaryDesc_ordersHighestFirst",
+        "ac2_sortByLastNameDesc_ordersReverseAlphabetically",
+        "ac2_unknownSortField_returns400WithErrorResponse",
+        "ac2_unknownSortDirection_returns400WithErrorResponse",
+        "ac2_malformedSortWithoutDirection_returns400",
+        "ac3_departmentAndActiveFilter_returnsOnlyMatchingRows",
+        "ac3_activeFalseFilter_returnsOnlyInactive",
+        "ac3_departmentOnlyFilter_returnsThatDepartment",
+        "ac3_noFilters_returnsEveryEmployee",
+        "ac4_responseIsPageEnvelopeWithAllFields",
+        "ac4_contentItemsKeepEmployeeResponseShape",
+        "ac5_noParams_stillReturns200",
+        "ac6_searchEndpoint_unchanged_bareArrayCaseInsensitive",
+        "ac6_highEarnersEndpoint_unchanged_activeAboveThresholdDescending"
+      ]
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001PerformanceTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest",
+      "methods": [
+        "perf_listingPagesInTheDatabase",
+        "perf_listingUsesAtMostTwoStatements",
+        "perf_defaultListingPayloadIsBounded",
+        "perf_listingLatencyWithinBudget"
+      ]
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001ReliabilityTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest",
+      "methods": [
+        "rel_nonNumericPage_returnsErrorResponseShape",
+        "rel_blankDepartment_isTreatedAsNoFilter",
+        "rel_departmentFilter_ignoresCaseLikeSearch",
+        "rel_invalidActiveValue_isRejected",
+        "rel_pageBeyondLastPage_returnsEmptyContentNotError",
+        "rel_sizeZero_returns400WithErrorResponse"
+      ]
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001SecurityTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest",
+      "methods": [
+        "sec_noCredentials_returns401",
+        "sec_wrongPassword_returns401",
+        "sec_validBasicAuth_returns200",
+        "sec_sqlInjectionInSort_isRejectedWith400",
+        "sec_sqlInjectionInDepartment_isTreatedAsPlainText",
+        "sec_errorResponse_doesNotLeakInternals",
+        "sec_hugePageNumber_doesNotCauseServerError",
+        "sec_hugePageSize_isCappedNotHonoured",
+        "sec_negativePage_returns400NotServerError"
+      ]
+    }
+  ],
+  "runs": {
+    "baseline": {
+      "command": "mvn -q test -Dmaven.test.failure.ignore=true",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 58070,
+      "mainCompileError": false,
+      "testCompileError": false,
+      "reportFiles": 4,
+      "output": "…(truncated)…\ns\\USER\\AppData\\Local\\Microsoft\\WindowsApps, C:\\Users\\USER\\AppData\\Local\\Programs\\Microsoft VS Code\\bin, C:\\Users\\USER\\AppData\\Roaming\\npm, C:\\Users\\USER\\.dotnet\\tools, C:\\xampp\\php, C:\\Users\\USER\\composer, C:\\Users\\USER\\AppData\\Roaming\\Composer\\vendor\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin, C:\\Users\\USER\\Flutter\\flutter\\bin, C:\\Users\\USER\\AppData\\Local\\nvm, C:\\nvm4w\\nodejs, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity IDE\\bin, C:\\Users\\USER\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Ngrok.Ngrok_Microsoft.Winget.Source_8wekyb3d8bbwe, C:\\Users\\USER\\AppData\\Local\\Programs\\Kiro\\bin, C:\\Tools\\apache-maven-3.9.16\\bin, C:\\Tools\\java-switch, C:\\Program Files\\Git\\usr\\bin\\vendor_perl, C:\\Program Files\\Git\\usr\\bin\\core_perl])\r\n2026-10-08T22:49:33.869+05:30 ERROR 33448 --- [spring-boot-migration-demo] [           main] o.t.d.DockerClientProviderStrategy       : Could not find a valid Docker environment. Please check configuration. Attempted configurations were:\n\tNpipeSocketClientProviderStrategy: failed with exception BadRequestException (Status 400: {\"ID\":\"\",\"Containers\":0,\"ContainersRunning\":0,\"ContainersPaused\":0,\"ContainersStopped\":0,\"Images\":0,\"Driver\":\"\",\"DriverStatus\":null,\"Plugins\":{\"Volume\":null,\"Network\":null,\"Authorization\":null,\"Log\":null},\"MemoryLimit\":false,\"SwapLimit\":false,\"CpuCfsPeriod\":false,\"CpuCfsQuota\":false,\"CPUShares\":false,\"CPUSet\":false,\"PidsLimit\":false,\"IPv4Forwarding\":false,\"Debug\":false,\"NFd\":0,\"OomKillDisable\":false,\"NGoroutines\":0,\"SystemTime\":\"\",\"LoggingDriver\":\"\",\"CgroupDriver\":\"\",\"NEventsListener\":0,\"KernelVersion\":\"\",\"OperatingSystem\":\"\",\"OSVersion\":\"\",\"OSType\":\"\",\"Architecture\":\"\",\"IndexServerAddress\":\"\",\"RegistryConfig\":null,\"NCPU\":0,\"MemTotal\":0,\"GenericResources\":null,\"DockerRootDir\":\"\",\"HttpProxy\":\"\",\"HttpsProxy\":\"\",\"NoProxy\":\"\",\"Name\":\"\",\"Labels\":[\"com.docker.desktop.address=npipe://\\\\\\\\.\\\\pipe\\\\docker_cli\"],\"ExperimentalBuild\":false,\"ServerVersion\":\"\",\"Runtimes\":null,\"DefaultRuntime\":\"\",\"Swarm\":{\"NodeID\":\"\",\"NodeAddr\":\"\",\"LocalNodeState\":\"\",\"ControlAvailable\":false,\"Error\":\"\",\"RemoteManagers\":null},\"LiveRestoreEnabled\":false,\"Isolation\":\"\",\"InitBinary\":\"\",\"ContainerdCommit\":{\"ID\":\"\"},\"RuncCommit\":{\"ID\":\"\"},\"InitCommit\":{\"ID\":\"\"},\"SecurityOptions\":null,\"CDISpecDirs\":null,\"Warnings\":null})As no valid configuration was found, execution cannot continue.\nSee https://java.testcontainers.org/on_failure.html for more details.\r\n2026-10-08T22:49:33.892+05:30  INFO 33448 --- [spring-boot-migration-demo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest]: EmployeeRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.\r\n2026-10-08T22:49:34.005+05:30  INFO 33448 --- [spring-boot-migration-demo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.migrationdemo.MigrationDemoApplication for test class com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 2.066 s <<< FAILURE! -- in com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest -- Time elapsed: 2.066 s <<< ERROR!\r\njava.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.lambda$getFirstValidStrategy$7(DockerClientProviderStrategy.java:277)\r\n\tat java.base/java.util.Optional.orElseThrow(Optional.java:403)\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.getFirstValidStrategy(DockerClientProviderStrategy.java:268)\r\n\tat org.testcontainers.DockerClientFactory.getOrInitializeStrategy(DockerClientFactory.java:152)\r\n\tat org.testcontainers.DockerClientFactory.client(DockerClientFactory.java:194)\r\n\tat org.testcontainers.DockerClientFactory$1.getDockerClient(DockerClientFactory.java:106)\r\n\tat com.github.dockerjava.api.DockerClientDelegate.authConfig(DockerClientDelegate.java:109)\r\n\tat org.testcontainers.containers.GenericContainer.start(GenericContainer.java:329)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.start(TestcontainersExtension.java:276)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.access$200(TestcontainersExtension.java:263)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$null$4(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$startContainers$5(TestcontainersExtension.java:83)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.startContainers(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.beforeAll(TestcontainersExtension.java:57)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\r\n[ERROR] Failures: \r\n[ERROR]   EmployeeControllerTest.testActuatorHealth_Public:145 Status expected:<200> but was:<404>\r\n[ERROR]   EmployeeControllerTest.testActuatorInfo_Public:151 Status expected:<200> but was:<404>\r\n[ERROR] Errors: \r\n[ERROR]   EmployeeRepositoryIntegrationTest � IllegalState Could not find a valid Docker environment. Please see logs and check configuration\r\n[ERROR] Tests run: 15, Failures: 2, Errors: 1, Skipped: 0\r\n[ERROR] There are test failures.\n\nSee C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec\\JIRA-001-base\\target\\surefire-reports for the individual test results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\r\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\r\n",
+      "testsRecorded": 15,
+      "results": {
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 1.263
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.079
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.648
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.146
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.472
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.03
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.026
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.031
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.096
+        },
+        "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>": {
+          "status": "ERROR",
+          "message": "Could not find a valid Docker environment. Please see logs and check configuration",
+          "time": 2.066
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.064
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.004
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 1.094
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.011
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.008
+        }
+      },
+      "ok": true
+    },
+    "red": {
+      "mode": "together",
+      "runs": [
+        {
+          "classes": [
+            "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest",
+            "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest",
+            "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest",
+            "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest"
+          ],
+          "command": "mvn -q test -Dtest=com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest,com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest,com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest,com.example.migrationdemo.storytest.jira001.Jira001SecurityTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true",
+          "exitCode": 0,
+          "timedOut": false,
+          "durationMs": 67189,
+          "mainCompileError": false,
+          "testCompileError": false,
+          "reportFiles": 4,
+          "output": "…(truncated)…\nava:351)\r\n\tat org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:148)\r\n\tat org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:112)\r\n\tat org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)\r\n\tat com.example.migrationdemo.storytest.jira001.Jira001SecurityTest.sec_sqlInjectionInDepartment_isTreatedAsPlainText(Jira001SecurityTest.java:91)\r\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\nCaused by: com.jayway.jsonpath.PathNotFoundException: Expected to find an object with property ['totalElements'] in path $ but found 'net.minidev.json.JSONArray'. This is not a json object according to the JsonProvider: 'com.jayway.jsonpath.spi.json.JsonSmartJsonProvider'.\r\n\r\n[ERROR] com.example.migrationdemo.storytest.jira001.Jira001SecurityTest.sec_hugePageSize_isCappedNotHonoured -- Time elapsed: 0.017 s <<< FAILURE!\r\njava.lang.AssertionError: No value at JSON path \"$.size\"\r\n\tat org.springframework.test.util.JsonPathExpectationsHelper.evaluateJsonPath(JsonPathExpectationsHelper.java:351)\r\n\tat org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:148)\r\n\tat org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:112)\r\n\tat org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)\r\n\tat com.example.migrationdemo.storytest.jira001.Jira001SecurityTest.sec_hugePageSize_isCappedNotHonoured(Jira001SecurityTest.java:121)\r\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\nCaused by: com.jayway.jsonpath.PathNotFoundException: Expected to find an object with property ['size'] in path $ but found 'net.minidev.json.JSONArray'. This is not a json object according to the JsonProvider: 'com.jayway.jsonpath.spi.json.JsonSmartJsonProvider'.\r\n\r\n[ERROR] Failures: \r\n[ERROR]   Jira001AcceptanceTest.ac1_explicitPageAndSize_returnsRequestedSlice:89 No value at JSON path \"$.page\"\r\n[ERROR]   Jira001AcceptanceTest.ac1_noParams_returnsFirstPageWithDefaultSize20:71 No value at JSON path \"$.page\"\r\n[ERROR]   Jira001AcceptanceTest.ac1_sizeAbove100_isClampedTo100:81 No value at JSON path \"$.size\"\r\n[ERROR]   Jira001AcceptanceTest.ac2_malformedSortWithoutDirection_returns400:133 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001AcceptanceTest.ac2_sortByLastNameDesc_ordersReverseAlphabetically:108 No value at JSON path \"$.content[0].lastName\"\r\n[ERROR]   Jira001AcceptanceTest.ac2_sortBySalaryDesc_ordersHighestFirst:100 No value at JSON path \"$.content[0].firstName\"\r\n[ERROR]   Jira001AcceptanceTest.ac2_unknownSortDirection_returns400WithErrorResponse:125 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001AcceptanceTest.ac2_unknownSortField_returns400WithErrorResponse:115 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001AcceptanceTest.ac3_activeFalseFilter_returnsOnlyInactive:152 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001AcceptanceTest.ac3_departmentAndActiveFilter_returnsOnlyMatchingRows:143 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001AcceptanceTest.ac3_departmentOnlyFilter_returnsThatDepartment:160 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001AcceptanceTest.ac3_noFilters_returnsEveryEmployee:168 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001AcceptanceTest.ac4_contentItemsKeepEmployeeResponseShape:189 No value at JSON path \"$.content[0].id\"\r\n[ERROR]   Jira001AcceptanceTest.ac4_responseIsPageEnvelopeWithAllFields:178 No value at JSON path \"$.content\"\r\n[ERROR]   Jira001PerformanceTest.perf_defaultListingPayloadIsBounded:119 [default listing payload (KB) must stay small however large the table] \r\nExpecting actual:\r\n  493.4169921875\r\nto be less than:\r\n  50.0 \r\n[ERROR]   Jira001PerformanceTest.perf_listingPagesInTheDatabase:103 [the listing query must limit rows in SQL; captured: [select e1_0.id,e1_0.active,e1_0.created_at,e1_0.department,e1_0.email,e1_0.employee_number,e1_0.first_name,e1_0.last_name,e1_0.salary,e1_0.updated_at from employees e1_0]] \r\nExpecting value to be true but was false\r\n[ERROR]   Jira001ReliabilityTest.rel_blankDepartment_isTreatedAsNoFilter:68 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001ReliabilityTest.rel_departmentFilter_ignoresCaseLikeSearch:76 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001ReliabilityTest.rel_invalidActiveValue_isRejected:83 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001ReliabilityTest.rel_nonNumericPage_returnsErrorResponseShape:57 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001ReliabilityTest.rel_pageBeyondLastPage_returnsEmptyContentNotError:90 No value at JSON path \"$.content.length()\"\r\n[ERROR]   Jira001ReliabilityTest.rel_sizeZero_returns400WithErrorResponse:97 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001SecurityTest.sec_hugePageSize_isCappedNotHonoured:121 No value at JSON path \"$.size\"\r\n[ERROR]   Jira001SecurityTest.sec_negativePage_returns400NotServerError:128 Status expected:<400> but was:<200>\r\n[ERROR]   Jira001SecurityTest.sec_sqlInjectionInDepartment_isTreatedAsPlainText:91 No value at JSON path \"$.totalElements\"\r\n[ERROR]   Jira001SecurityTest.sec_sqlInjectionInSort_isRejectedWith400:82 Status expected:<400> but was:<200>\r\n[ERROR] Tests run: 36, Failures: 26, Errors: 0, Skipped: 0\r\n[ERROR] There are test failures.\n\nSee C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec\\JIRA-001-base\\target\\surefire-reports for the individual test results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\r\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\r\n",
+          "testsRecorded": 36
+        }
+      ],
+      "results": {
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortBySalaryDesc_ordersHighestFirst": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.content[0].firstName\"",
+          "time": 0.657
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_responseIsPageEnvelopeWithAllFields": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.content\"",
+          "time": 0.094
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_contentItemsKeepEmployeeResponseShape": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.content[0].id\"",
+          "time": 0.09
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_explicitPageAndSize_returnsRequestedSlice": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.page\"",
+          "time": 0.096
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentOnlyFilter_returnsThatDepartment": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.075
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_sizeAbove100_isClampedTo100": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.size\"",
+          "time": 0.074
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentAndActiveFilter_returnsOnlyMatchingRows": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.068
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_activeFalseFilter_returnsOnlyInactive": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.066
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_malformedSortWithoutDirection_returns400": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.054
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortByLastNameDesc_ordersReverseAlphabetically": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.content[0].lastName\"",
+          "time": 0.056
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_noFilters_returnsEveryEmployee": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.056
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_highEarnersEndpoint_unchanged_activeAboveThresholdDescending": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.133
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_searchEndpoint_unchanged_bareArrayCaseInsensitive": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.07
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac5_noParams_stillReturns200": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.049
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortField_returns400WithErrorResponse": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.045
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_noParams_returnsFirstPageWithDefaultSize20": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.page\"",
+          "time": 0.047
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortDirection_returns400WithErrorResponse": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.039
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_defaultListingPayloadIsBounded": {
+          "status": "FAIL",
+          "message": "[default listing payload (KB) must stay small however large the table] \nExpecting actual:\n  493.4169921875\nto be less than:\n  50.0 ",
+          "time": 1.579
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingLatencyWithinBudget": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.952
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingPagesInTheDatabase": {
+          "status": "FAIL",
+          "message": "[the listing query must limit rows in SQL; captured: [select e1_0.id,e1_0.active,e1_0.created_at,e1_0.department,e1_0.email,e1_0.employee_number,e1_0.first_name,e1_0.last_name,e1_0.salary,e1_0.updated_at from employees e1_0]] \nExpecting value to be true but was false",
+          "time": 0.046
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingUsesAtMostTwoStatements": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.037
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_departmentFilter_ignoresCaseLikeSearch": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.035
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_sizeZero_returns400WithErrorResponse": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.037
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_pageBeyondLastPage_returnsEmptyContentNotError": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.content.length()\"",
+          "time": 0.057
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_blankDepartment_isTreatedAsNoFilter": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.04
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_invalidActiveValue_isRejected": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.057
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_nonNumericPage_returnsErrorResponseShape": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.046
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_negativePage_returns400NotServerError": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.036
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInSort_isRejectedWith400": {
+          "status": "FAIL",
+          "message": "Status expected:<400> but was:<200>",
+          "time": 0.02
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_errorResponse_doesNotLeakInternals": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.036
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.023
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInDepartment_isTreatedAsPlainText": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.totalElements\"",
+          "time": 0.018
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_noCredentials_returns401": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.019
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_validBasicAuth_returns200": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.151
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageSize_isCappedNotHonoured": {
+          "status": "FAIL",
+          "message": "No value at JSON path \"$.size\"",
+          "time": 0.017
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_wrongPassword_returns401": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.075
+        }
+      },
+      "metrics": [
+        {
+          "name": "p95 latency of GET /api/v1/employees with 2000 rows",
+          "value": 158.937,
+          "unit": "ms",
+          "lowerIsBetter": true,
+          "budget": 500,
+          "test": "Jira001PerformanceTest"
+        },
+        {
+          "name": "Payload of GET /api/v1/employees with 2000 rows",
+          "value": 493.417,
+          "unit": "KB",
+          "lowerIsBetter": true,
+          "budget": 50,
+          "test": "Jira001PerformanceTest"
+        },
+        {
+          "name": "SQL statements per listing request",
+          "value": 1,
+          "unit": "statements",
+          "lowerIsBetter": true,
+          "budget": 2,
+          "test": "Jira001PerformanceTest"
+        }
+      ],
+      "compileErrors": {}
+    },
+    "green": {
+      "command": "mvn -q org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.12:report -Dmaven.test.failure.ignore=true",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1627740,
+      "mainCompileError": false,
+      "testCompileError": false,
+      "reportFiles": 8,
+      "output": "…(truncated)…\n ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.279+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.281+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.281+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.281+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.285+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    select\r\n        e1_0.id,\r\n        e1_0.active,\r\n        e1_0.created_at,\r\n        e1_0.department,\r\n        e1_0.email,\r\n        e1_0.employee_number,\r\n        e1_0.first_name,\r\n        e1_0.last_name,\r\n        e1_0.salary,\r\n        e1_0.updated_at \r\n    from\r\n        employees e1_0 \r\n    where\r\n        1=1 \r\n    offset\r\n        ? rows \r\n    fetch\r\n        first ? rows only\r\n2026-10-08T23:18:05.293+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    select\r\n        e1_0.id,\r\n        e1_0.active,\r\n        e1_0.created_at,\r\n        e1_0.department,\r\n        e1_0.email,\r\n        e1_0.employee_number,\r\n        e1_0.first_name,\r\n        e1_0.last_name,\r\n        e1_0.salary,\r\n        e1_0.updated_at \r\n    from\r\n        employees e1_0\r\n2026-10-08T23:18:05.294+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    delete \r\n    from\r\n        employees \r\n    where\r\n        id=?\r\n2026-10-08T23:18:05.295+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    delete \r\n    from\r\n        employees \r\n    where\r\n        id=?\r\n2026-10-08T23:18:05.295+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    delete \r\n    from\r\n        employees \r\n    where\r\n        id=?\r\n2026-10-08T23:18:05.295+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    delete \r\n    from\r\n        employees \r\n    where\r\n        id=?\r\n2026-10-08T23:18:05.295+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    delete \r\n    from\r\n        employees \r\n    where\r\n        id=?\r\n2026-10-08T23:18:05.295+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.296+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.297+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.297+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n2026-10-08T23:18:05.297+05:30 DEBUG 30680 --- [spring-boot-migration-demo] [           main] org.hibernate.SQL                        : \r\n    insert \r\n    into\r\n        employees\r\n        (active, created_at, department, email, employee_number, first_name, last_name, salary, updated_at, id) \r\n    values\r\n        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)\r\n[ERROR] Failures: \r\n[ERROR]   EmployeeControllerTest.testActuatorHealth_Public:154 Status expected:<200> but was:<404>\r\n[ERROR]   EmployeeControllerTest.testActuatorInfo_Public:160 Status expected:<200> but was:<404>\r\n[ERROR] Errors: \r\n[ERROR]   EmployeeRepositoryIntegrationTest � IllegalState Could not find a valid Docker environment. Please see logs and check configuration\r\n[ERROR] Tests run: 51, Failures: 2, Errors: 1, Skipped: 0\r\n[ERROR] There are test failures.\n\nSee C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec\\JIRA-001-green\\target\\surefire-reports for the individual test results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\r\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\r\n",
+      "testsRecorded": 51,
+      "results": {
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.814
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.062
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.327
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.064
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.146
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.017
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.015
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.01
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.03
+        },
+        "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>": {
+          "status": "ERROR",
+          "message": "Could not find a valid Docker environment. Please see logs and check configuration",
+          "time": 1.184
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.021
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.001
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.362
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.003
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.002
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortBySalaryDesc_ordersHighestFirst": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.208
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_responseIsPageEnvelopeWithAllFields": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.088
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_contentItemsKeepEmployeeResponseShape": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.072
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_explicitPageAndSize_returnsRequestedSlice": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.062
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentOnlyFilter_returnsThatDepartment": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.095
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_sizeAbove100_isClampedTo100": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.044
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentAndActiveFilter_returnsOnlyMatchingRows": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.05
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_activeFalseFilter_returnsOnlyInactive": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.056
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_malformedSortWithoutDirection_returns400": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.042
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortByLastNameDesc_ordersReverseAlphabetically": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.031
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_noFilters_returnsEveryEmployee": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.028
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_highEarnersEndpoint_unchanged_activeAboveThresholdDescending": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.066
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_searchEndpoint_unchanged_bareArrayCaseInsensitive": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.033
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac5_noParams_stillReturns200": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.03
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortField_returns400WithErrorResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.032
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_noParams_returnsFirstPageWithDefaultSize20": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.046
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortDirection_returns400WithErrorResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.027
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_defaultListingPayloadIsBounded": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.651
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingLatencyWithinBudget": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.129
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingPagesInTheDatabase": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.024
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingUsesAtMostTwoStatements": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.016
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_departmentFilter_ignoresCaseLikeSearch": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.047
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_sizeZero_returns400WithErrorResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.039
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_pageBeyondLastPage_returnsEmptyContentNotError": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.03
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_blankDepartment_isTreatedAsNoFilter": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.021
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_invalidActiveValue_isRejected": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.028
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_nonNumericPage_returnsErrorResponseShape": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.027
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_negativePage_returns400NotServerError": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.015
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInSort_isRejectedWith400": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.02
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_errorResponse_doesNotLeakInternals": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.014
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.015
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInDepartment_isTreatedAsPlainText": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.01
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_noCredentials_returns401": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.016
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_validBasicAuth_returns200": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.139
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageSize_isCappedNotHonoured": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.016
+        },
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_wrongPassword_returns401": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.081
+        }
+      },
+      "metrics": [
+        {
+          "name": "p95 latency of GET /api/v1/employees with 2000 rows",
+          "value": 7.255,
+          "unit": "ms",
+          "lowerIsBetter": true,
+          "budget": 500,
+          "test": "Jira001PerformanceTest"
+        },
+        {
+          "name": "Payload of GET /api/v1/employees with 2000 rows",
+          "value": 4.896,
+          "unit": "KB",
+          "lowerIsBetter": true,
+          "budget": 50,
+          "test": "Jira001PerformanceTest"
+        },
+        {
+          "name": "SQL statements per listing request",
+          "value": 2,
+          "unit": "statements",
+          "lowerIsBetter": true,
+          "budget": 2,
+          "test": "Jira001PerformanceTest"
+        }
+      ],
+      "ok": true,
+      "stage": "complete",
+      "coverage": "collected"
+    }
+  },
+  "authoringError": null,
+  "cases": [
+    {
+      "id": "TC-01",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_noParams_returnsFirstPageWithDefaultSize20",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.page\"",
+        "time": 0.047
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.046
+      }
+    },
+    {
+      "id": "TC-02",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_sizeAbove100_isClampedTo100",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.size\"",
+        "time": 0.074
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.044
+      }
+    },
+    {
+      "id": "TC-03",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_explicitPageAndSize_returnsRequestedSlice",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.page\"",
+        "time": 0.096
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.062
+      }
+    },
+    {
+      "id": "TC-04",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortBySalaryDesc_ordersHighestFirst",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.content[0].firstName\"",
+        "time": 0.657
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.208
+      }
+    },
+    {
+      "id": "TC-05",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortByLastNameDesc_ordersReverseAlphabetically",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.content[0].lastName\"",
+        "time": 0.056
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.031
+      }
+    },
+    {
+      "id": "TC-06",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortField_returns400WithErrorResponse",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.045
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.032
+      }
+    },
+    {
+      "id": "TC-07",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortDirection_returns400WithErrorResponse",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.039
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.027
+      }
+    },
+    {
+      "id": "TC-08",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_malformedSortWithoutDirection_returns400",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.054
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.042
+      }
+    },
+    {
+      "id": "TC-09",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentAndActiveFilter_returnsOnlyMatchingRows",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.068
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.05
+      }
+    },
+    {
+      "id": "TC-10",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_activeFalseFilter_returnsOnlyInactive",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.066
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.056
+      }
+    },
+    {
+      "id": "TC-11",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentOnlyFilter_returnsThatDepartment",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.075
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.095
+      }
+    },
+    {
+      "id": "TC-12",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_noFilters_returnsEveryEmployee",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.056
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.028
+      }
+    },
+    {
+      "id": "TC-13",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_responseIsPageEnvelopeWithAllFields",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.content\"",
+        "time": 0.094
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.088
+      }
+    },
+    {
+      "id": "TC-14",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_contentItemsKeepEmployeeResponseShape",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.content[0].id\"",
+        "time": 0.09
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.072
+      }
+    },
+    {
+      "id": "TC-15",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac5_noParams_stillReturns200",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.049
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.03
+      }
+    },
+    {
+      "id": "TC-16",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_searchEndpoint_unchanged_bareArrayCaseInsensitive",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.07
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.033
+      }
+    },
+    {
+      "id": "TC-17",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_highEarnersEndpoint_unchanged_activeAboveThresholdDescending",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.133
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.066
+      }
+    },
+    {
+      "id": "TC-18",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_noCredentials_returns401",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.019
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.016
+      }
+    },
+    {
+      "id": "TC-19",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_wrongPassword_returns401",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.075
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.081
+      }
+    },
+    {
+      "id": "TC-20",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_validBasicAuth_returns200",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.151
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.139
+      }
+    },
+    {
+      "id": "TC-21",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInSort_isRejectedWith400",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.02
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.02
+      }
+    },
+    {
+      "id": "TC-22",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInDepartment_isTreatedAsPlainText",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.018
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.01
+      }
+    },
+    {
+      "id": "TC-23",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_errorResponse_doesNotLeakInternals",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.036
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.014
+      }
+    },
+    {
+      "id": "TC-24",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.023
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.015
+      }
+    },
+    {
+      "id": "TC-25",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageSize_isCappedNotHonoured",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.size\"",
+        "time": 0.017
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.016
+      }
+    },
+    {
+      "id": "TC-26",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_negativePage_returns400NotServerError",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.036
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.015
+      }
+    },
+    {
+      "id": "TC-27",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingPagesInTheDatabase",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "[the listing query must limit rows in SQL; captured: [select e1_0.id,e1_0.active,e1_0.created_at,e1_0.department,e1_0.email,e1_0.employee_number,e1_0.first_name,e1_0.last_name,e1_0.salary,e1_0.updated_at from employees e1_0]] \nExpecting value to be true but was false",
+        "time": 0.046
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.024
+      }
+    },
+    {
+      "id": "TC-28",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingUsesAtMostTwoStatements",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.037
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.016
+      }
+    },
+    {
+      "id": "TC-29",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_defaultListingPayloadIsBounded",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "[default listing payload (KB) must stay small however large the table] \nExpecting actual:\n  493.4169921875\nto be less than:\n  50.0 ",
+        "time": 1.579
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.651
+      }
+    },
+    {
+      "id": "TC-30",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingLatencyWithinBudget",
+      "isNew": true,
+      "old": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.952
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.129
+      }
+    },
+    {
+      "id": "TC-31",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_nonNumericPage_returnsErrorResponseShape",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.046
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.027
+      }
+    },
+    {
+      "id": "TC-32",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_blankDepartment_isTreatedAsNoFilter",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.04
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.021
+      }
+    },
+    {
+      "id": "TC-33",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_departmentFilter_ignoresCaseLikeSearch",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.totalElements\"",
+        "time": 0.035
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.047
+      }
+    },
+    {
+      "id": "TC-34",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_invalidActiveValue_isRejected",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.057
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.028
+      }
+    },
+    {
+      "id": "TC-35",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_pageBeyondLastPage_returnsEmptyContentNotError",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "No value at JSON path \"$.content.length()\"",
+        "time": 0.057
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.03
+      }
+    },
+    {
+      "id": "TC-36",
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_sizeZero_returns400WithErrorResponse",
+      "isNew": true,
+      "old": {
+        "status": "FAIL",
+        "message": "Status expected:<400> but was:<200>",
+        "time": 0.037
+      },
+      "new": {
+        "status": "PASS",
+        "message": null,
+        "time": 0.039
+      }
+    }
+  ],
+  "existing": {
+    "comparable": true,
+    "counts": {
+      "pre-existing-failure": 3,
+      "still-passing": 12
+    },
+    "rows": [
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public",
+        "before": "FAIL",
+        "after": "FAIL",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": true,
+        "message": "Status expected:<200> but was:<404>"
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public",
+        "before": "FAIL",
+        "after": "FAIL",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": true,
+        "message": "Status expected:<200> but was:<404>"
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>",
+        "before": "ERROR",
+        "after": "ERROR",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": false,
+        "message": "Could not find a valid Docker environment. Please see logs and check configuration"
+      },
+      {
+        "test": "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      }
+    ]
+  },
+  "metrics": {
+    "old": [
+      {
+        "name": "p95 latency of GET /api/v1/employees with 2000 rows",
+        "value": 158.937,
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "budget": 500,
+        "test": "Jira001PerformanceTest"
+      },
+      {
+        "name": "Payload of GET /api/v1/employees with 2000 rows",
+        "value": 493.417,
+        "unit": "KB",
+        "lowerIsBetter": true,
+        "budget": 50,
+        "test": "Jira001PerformanceTest"
+      },
+      {
+        "name": "SQL statements per listing request",
+        "value": 1,
+        "unit": "statements",
+        "lowerIsBetter": true,
+        "budget": 2,
+        "test": "Jira001PerformanceTest"
+      }
+    ],
+    "new": [
+      {
+        "name": "p95 latency of GET /api/v1/employees with 2000 rows",
+        "value": 7.255,
+        "unit": "ms",
+        "lowerIsBetter": true,
+        "budget": 500,
+        "test": "Jira001PerformanceTest"
+      },
+      {
+        "name": "Payload of GET /api/v1/employees with 2000 rows",
+        "value": 4.896,
+        "unit": "KB",
+        "lowerIsBetter": true,
+        "budget": 50,
+        "test": "Jira001PerformanceTest"
+      },
+      {
+        "name": "SQL statements per listing request",
+        "value": 2,
+        "unit": "statements",
+        "lowerIsBetter": true,
+        "budget": 2,
+        "test": "Jira001PerformanceTest"
+      }
+    ]
+  },
+  "coverage": {
+    "status": "collected",
+    "files": [
+      {
+        "path": "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+        "executable": 20,
+        "covered": 20,
+        "uncovered": []
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/dto/PageResponse.java",
+        "executable": 24,
+        "covered": 12,
+        "uncovered": [
+          13,
+          14,
+          29,
+          30,
+          37,
+          38,
+          45,
+          46,
+          53,
+          54,
+          61,
+          62
+        ]
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+        "executable": 14,
+        "covered": 14,
+        "uncovered": []
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+        "executable": 20,
+        "covered": 20,
+        "uncovered": []
+      }
+    ],
+    "executable": 78,
+    "covered": 66,
+    "percent": 84.6
+  },
+  "dependencies": {
+    "added": [],
+    "removed": [],
+    "captured": true
+  },
+  "build": {
+    "command": "mvn -q org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.12:report -Dmaven.test.failure.ignore=true",
+    "exitCode": 0,
+    "stage": "complete",
+    "compiled": true,
+    "testsCompiled": true,
+    "packaged": true
+  },
+  "durationMs": 1774134
+}

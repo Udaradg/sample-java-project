@@ -1,0 +1,11 @@
+{
+  "name": "05b-test-executor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 05 step 3: deterministic baseline / red / green test execution in isolated git worktrees, with baseline-relative regression, build, JaCoCo changed-line coverage and dependency drift. Zero dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "run": "node scripts/run-tests.js --all"
+  },
+  "dependencies": {}
+}

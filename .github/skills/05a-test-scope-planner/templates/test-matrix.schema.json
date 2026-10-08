@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Story test matrix — agent input",
+  "description": "Written by 05_additional-test-execution to .github/.pipeline-context/test-exec/<id>/test-matrix.json after reading scope.facts.md. Maps every acceptance criterion (and every 04 edge-case gap) to executable test cases. It states what each test is expected to do on the OLD code; whether it actually did, on old and new code, is decided only by scripts/run-tests.js in 05b. See .github/skills/05a-test-scope-planner/reference.md.",
+  "type": "object",
+  "required": ["story_id", "strategy", "test_cases", "not_applicable", "expected_breaking_tests"],
+  "additionalProperties": false,
+  "properties": {
+    "story_id": { "type": "string", "minLength": 1 },
+    "strategy": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Two to four plain sentences: how this story is tested and why these levels were chosen."
+    },
+    "test_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "title", "kind", "covers", "test_ref", "expect_old", "severity", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^TC-\\d{2,3}$" },
+          "category": { "enum": ["functional", "security", "performance", "reliability"] },
+          "subcategory": {
+            "type": "string",
+            "description": "Free-form tag, e.g. happy-path, validation, auth, injection, error-leak, input-abuse, query-count, sql-paging, latency, payload, api-compat, data-integrity, concurrency, error-handling, db-compat, edge-case."
+          },
+          "title": { "type": "string", "minLength": 5 },
+          "kind": {
+            "enum": ["positive", "negative", "boundary", "unchanged"],
+            "description": "unchanged = behaviour the story says must NOT change (normally expect_old PASS)."
+          },
+          "covers": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^AC\\d+$" },
+            "description": "Acceptance criteria this case proves. May be empty for checklist cases (security, performance, reliability) that are not tied to a criterion."
+          },
+          "gap_refs": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[GU]\\d+$" },
+            "description": "04 edge-case gaps (G#) or uncertain vectors (U#) this case settles."
+          },
+          "test_ref": {
+            "type": "string",
+            "pattern": "^[\\w.$]+#\\w+$",
+            "description": "Fully-qualified test class + method, e.g. com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_sizeAbove100_isClamped. The class is either one of the new test files under test-exec/<id>/tests/ or an existing repository test."
+          },
+          "expect_old": {
+            "enum": ["FAIL", "PASS", "ANY"],
+            "description": "What the test should do on the code BEFORE the change. FAIL = proves new behaviour (red then green). PASS = behaviour that must survive (unchanged). ANY = no claim about the old code (e.g. hardening checks)."
+          },
+          "severity": {
+            "enum": ["critical", "high", "medium", "low"],
+            "description": "Impact if this case fails on the new code."
+          },
+          "source": { "enum": ["story", "plan-risk", "edge-case-gap", "checklist"] },
+          "requires": {
+            "type": "array",
+            "items": { "enum": ["docker"] },
+            "description": "Environment the test needs. A case whose requirement is unavailable is reported SKIPPED, never passed."
+          },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "not_applicable": {
+      "type": "array",
+      "description": "Explicit, reasoned exclusions: a whole category (security|performance|reliability), a checklist item (e.g. concurrency), or a gap id (G2). Silence is not allowed — anything not tested must be listed here.",
+      "items": {
+        "type": "object",
+        "required": ["item", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "item": { "type": "string", "minLength": 2 },
+          "reason": { "type": "string", "minLength": 20 }
+        }
+      }
+    },
+    "expected_breaking_tests": {
+      "type": "array",
+      "description": "Existing tests the story intentionally breaks (e.g. they assert an old response shape). Each needs evidence quoted from the story or plan. They are still reported — as stale tests the developer must update — never hidden.",
+      "items": {
+        "type": "object",
+        "required": ["test_ref", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "test_ref": { "type": "string", "pattern": "^[\\w.$]+#\\w+$" },
+          "evidence": { "type": "string", "minLength": 20 }
+        }
+      }
+    }
+  }
+}

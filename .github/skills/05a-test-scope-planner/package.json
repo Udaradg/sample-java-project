@@ -1,0 +1,13 @@
+{
+  "name": "05a-test-scope-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 05 steps 1-2: story test scope collection and the planned AC-coverage gate (validates the agent-authored test matrix). Shared stage-05 library. Zero dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "workload": "node scripts/list-workload.js",
+    "scope": "node scripts/collect-scope.js --all",
+    "validate": "node scripts/validate-matrix.js --all"
+  },
+  "dependencies": {}
+}

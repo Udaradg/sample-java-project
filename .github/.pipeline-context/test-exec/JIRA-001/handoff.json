@@ -1,0 +1,419 @@
+{
+  "story_id": "JIRA-001",
+  "status": "Closed",
+  "round": 2,
+  "assignedTo": "03_developer",
+  "assignedBy": "05_additional-test-execution",
+  "humanApproval": false,
+  "assignedAt": "2026-10-08T17:17:04.159Z",
+  "fingerprint": "b9d25dd663ea",
+  "found_by": "full",
+  "locked_tests_fingerprint": "233f29f3e2ca",
+  "locked_matrix_fingerprint": "4da5e7b22827",
+  "reasons": [
+    {
+      "rule": "failed_test_case_min_severity",
+      "text": "Story test case(s) failed on the new code: TC-24 (high) — issues in the developed code go back to the developer."
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISS-01",
+      "area": "security",
+      "severity": "high",
+      "source": "05 security test (executed on the new code)",
+      "title": "TC-24 page=2147483647 does not cause a server error — confirms G1",
+      "evidence": "[status for page=2147483647 (must be a 2xx/4xx answer, never a 5xx)] \nExpecting actual:\n  500\nto be less than:\n  500 ",
+      "refs": [
+        "TC-24",
+        "G1",
+        "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError",
+      "suggestions": [
+        "In EmployeeController.buildPageable, reject a page whose row offset (page x clamped size) exceeds Integer.MAX_VALUE by throwing IllegalArgumentException (for example: if ((long) page * clampedSize > Integer.MAX_VALUE) throw new IllegalArgumentException(\"Page number is too large\")), so the existing handler answers 400 with the ErrorResponse shape."
+      ]
+    }
+  ],
+  "plan": {
+    "file": "docs/agent_output/02-story-analysis/plan_JIRA-001.md",
+    "status": "Approved",
+    "approach": "Replace EmployeeController.getAllEmployees()'s List<EmployeeResponse> return with a page envelope. The controller builds a PageRequest from page (default 0) and size (default 20, clamped to a max of 100), and parses an optional sort=field,direction parameter against a whitelist of the six real Employee fields (firstName, lastName, email, department, salary, createdAt); an unknown field or direction throws an IllegalArgumentException, caught by a new GlobalExceptionHandler handler that returns 400 with the existing ErrorResponse shape instead of falling through to the generic 500 handler. EmployeeRepository is extended with JpaSpecificationExecutor<Employee> (no new dependency -- already on the spring-data-jpa classpath) so EmployeeService.getAllEmployees(Pageable, ...) can call findAll(Specification, Pageable) with a Specification that adds a department-equals predicate only when department is supplied and an active-equals predicate only when active is supplied. A new PageResponse<T> DTO (content, page, size, totalElements, totalPages) is introduced; the controller maps the returned Page<Employee> through the existing EmployeeMapper.toResponse and wraps it in PageResponse.",
+    "affectedFiles": [
+      "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+      "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+      "src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java",
+      "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+      "src/main/java/com/example/migrationdemo/dto/PageResponse.java"
+    ],
+    "acceptanceCriteriaPlan": [
+      {
+        "criterion": "GET /api/v1/employees accepts optional page (default 0) and size (default 20, capped at 100 -- clamped, not rejected)",
+        "change": "Controller builds a PageRequest from page/size query params, defaulting each and clamping size to 100 before constructing the PageRequest."
+      },
+      {
+        "criterion": "optional sort=field,direction restricted to real Employee fields, unknown field/direction returns 400 not 500",
+        "change": "Controller parses sort against a whitelist of {firstName, lastName, email, department, salary, createdAt} plus {asc, desc}; a mismatch throws IllegalArgumentException, mapped by a new GlobalExceptionHandler.handleIllegalArgument(...) to 400 using the existing ErrorResponse shape."
+      },
+      {
+        "criterion": "optional department and active query params filter when present, ignored when absent",
+        "change": "EmployeeService.getAllEmployees(...) builds a Specification<Employee> that adds a department-equals predicate only if department is supplied and an active-equals predicate only if active is supplied; EmployeeRepository extends JpaSpecificationExecutor<Employee> to support findAll(Specification, Pageable)."
+      },
+      {
+        "criterion": "response body becomes a page envelope with content/page/size/totalElements/totalPages",
+        "change": "Introduce PageResponse<EmployeeResponse> {content, page, size, totalElements, totalPages}; EmployeeController.getAllEmployees returns PageResponse<EmployeeResponse> built from the Page<Employee> result via EmployeeMapper.toResponse."
+      },
+      {
+        "criterion": "no query params still returns HTTP 200 with the first default-size page",
+        "change": "Default Pageable (page=0, size=20) and an empty/no-op Specification cover the no-params call through the same code path as filtered/sorted requests."
+      },
+      {
+        "criterion": "/api/v1/employees/search and /api/v1/employees/high-earners are unchanged",
+        "change": "No changes to EmployeeController.searchByDepartment, EmployeeController.getHighEarners, or EmployeeService.searchByDepartment/findHighEarners."
+      }
+    ],
+    "risks": [
+      "Breaking response shape: GET /api/v1/employees changes from a bare JSON array to a page envelope, breaking any existing client or test (e.g. EmployeeControllerTest) that expects a bare array; there is no versioned API path to cushion this.",
+      "The sort whitelist must be enforced before Spring Data builds a Sort from the raw string -- an unvalidated unknown property would surface as a PropertyReferenceException at query time and be caught only by the generic 500 handler, not the intended 400.",
+      "Extending EmployeeRepository with JpaSpecificationExecutor<Employee> changes its declared interface; no new Maven dependency is required since spring-boot-starter-data-jpa already provides it."
+    ],
+    "openQuestions": [
+      "Confirm the breaking response-shape change for GET /api/v1/employees (bare array -> page envelope) is acceptable given there is no versioned API path today -- the story explicitly asks the analyst to confirm this before implementation starts."
+    ]
+  },
+  "verification": {
+    "acceptance": {
+      "verdict": "SATISFIED",
+      "summary": "All six acceptance criteria still hold after rework round 1; the rework made the 400 error shape consistent for bad page/size values and made the department filter blank-safe and case-insensitive.",
+      "unmet": [],
+      "report": "docs/agent_output/04-verify/acceptance_JIRA-001.md"
+    },
+    "edgecase": {
+      "verdict": "GAPS_FOUND",
+      "summary": "The three gaps from the previous round are fixed, but a very large page number still overflows the row offset and ends in a 500.",
+      "report": "docs/agent_output/04-verify/edgecase_JIRA-001.md",
+      "gaps": [
+        {
+          "id": "G1",
+          "severity": "High",
+          "description": "A page number large enough that page x size exceeds Integer.MAX_VALUE (e.g. page=2147483647) makes Spring Data JPA reject the row offset with InvalidDataAccessApiUsageException, which falls through to the generic 500 handler instead of a 400 ErrorResponse. buildPageable should reject such pages (or cap the offset) with an IllegalArgumentException.",
+          "outcome_in_05": "CONFIRMED"
+        }
+      ]
+    },
+    "behavior": {
+      "verdict": "BEHAVIOR_PRESERVED",
+      "summary": "Every change traces to the plan or to an item of the stage-05 hand-off; nothing unexplained changed.",
+      "out_of_scope_changes": [],
+      "report": "docs/agent_output/04-verify/behavior_JIRA-001.md"
+    }
+  },
+  "suggestions": [
+    {
+      "priority": "high",
+      "action": "In EmployeeController.buildPageable, reject a page whose row offset (page x clamped size) exceeds Integer.MAX_VALUE by throwing IllegalArgumentException (for example: if ((long) page * clampedSize > Integer.MAX_VALUE) throw new IllegalArgumentException(\"Page number is too large\")), so the existing handler answers 400 with the ErrorResponse shape.",
+      "refs": [
+        "TC-24",
+        "G1",
+        "AC1"
+      ]
+    },
+    {
+      "priority": "low",
+      "action": "Keep the 400 messages free of raw request input (the sort error still echoes the field name the caller sent).",
+      "refs": [
+        "SEC-ERROR-ECHO"
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    "`GET /api/v1/employees` accepts optional query parameters `page` (0-based, default `0`) and `size` (default `20`, capped at `100` — a request for a larger size is clamped, not rejected).",
+    "`GET /api/v1/employees` accepts an optional `sort` query parameter in the form `field,direction` (e.g. `sort=lastName,asc`, `sort=salary,desc`), restricted to real `Employee` fields (`firstName`, `lastName`, `email`, `department`, `salary`, `createdAt`). An unknown field or direction returns `400 Bad Request` with the existing `ErrorResponse` shape (see `GlobalExceptionHandler`), not a 500.",
+    "`GET /api/v1/employees` accepts optional `department` and `active` query parameters that filter the result set when present, and are ignored (no filter applied) when absent.",
+    "The response body changes from a bare JSON array to a page envelope carrying `content` (the list of `EmployeeResponse`), `page`, `size`, `totalElements`, and `totalPages`.",
+    "Calling the endpoint with no query parameters at all still returns HTTP 200 with the first page (default size) rather than erroring — existing manual/API-doc examples keep working, just with a different response shape (see **Risks** below).",
+    "`/api/v1/employees/search` and `/api/v1/employees/high-earners` are unchanged by this story."
+  ],
+  "report": "docs/agent_output/05-test-gate/test-report_JIRA-001.md",
+  "handoff_doc": "docs/agent_output/05-test-gate/rework_JIRA-001.md",
+  "snapshot": {
+    "mode": "full",
+    "story_completion": {
+      "percent": 100,
+      "verified": 6,
+      "total": 6,
+      "complete": true,
+      "band": "Excellent",
+      "emoji": "🟢",
+      "color": "#1a7f37"
+    },
+    "overall": {
+      "percent": 98.6,
+      "threshold": 75,
+      "band": "Excellent",
+      "emoji": "🟢",
+      "color": "#1a7f37"
+    },
+    "reasons": [
+      {
+        "rule": "failed_test_case_min_severity",
+        "text": "Story test case(s) failed on the new code: TC-24 (high) — issues in the developed code go back to the developer."
+      }
+    ],
+    "gaps": [
+      {
+        "id": "G1",
+        "severity": "High",
+        "description": "A page number large enough that page x size exceeds Integer.MAX_VALUE (e.g. page=2147483647) makes Spring Data JPA reject the row offset with InvalidDataAccessApiUsageException, which falls through to the generic 500 handler instead of a 400 ErrorResponse. buildPageable should reject such pages (or cap the offset) with an IllegalArgumentException.",
+        "cases": [
+          "TC-24"
+        ],
+        "outcome": "CONFIRMED"
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "`GET /api/v1/employees` accepts optional query parameters `page` (0-based, default `0`) and `size` (default `20`, capped at `100` — a request for a larger size is clamped, not rejected).",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-01",
+          "TC-02",
+          "TC-03"
+        ]
+      },
+      {
+        "id": "AC2",
+        "text": "`GET /api/v1/employees` accepts an optional `sort` query parameter in the form `field,direction` (e.g. `sort=lastName,asc`, `sort=salary,desc`), restricted to real `Employee` fields (`firstName`, `lastName`, `email`, `department`, `salary`, `createdAt`). An unknown field or direction returns `400 Bad Request` with the existing `ErrorResponse` shape (see `GlobalExceptionHandler`), not a 500.",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-04",
+          "TC-05",
+          "TC-06",
+          "TC-07",
+          "TC-08"
+        ]
+      },
+      {
+        "id": "AC3",
+        "text": "`GET /api/v1/employees` accepts optional `department` and `active` query parameters that filter the result set when present, and are ignored (no filter applied) when absent.",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-09",
+          "TC-10",
+          "TC-11",
+          "TC-12"
+        ]
+      },
+      {
+        "id": "AC4",
+        "text": "The response body changes from a bare JSON array to a page envelope carrying `content` (the list of `EmployeeResponse`), `page`, `size`, `totalElements`, and `totalPages`.",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-13",
+          "TC-14"
+        ]
+      },
+      {
+        "id": "AC5",
+        "text": "Calling the endpoint with no query parameters at all still returns HTTP 200 with the first page (default size) rather than erroring — existing manual/API-doc examples keep working, just with a different response shape (see **Risks** below).",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-01",
+          "TC-15"
+        ]
+      },
+      {
+        "id": "AC6",
+        "text": "`/api/v1/employees/search` and `/api/v1/employees/high-earners` are unchanged by this story.",
+        "status": "VERIFIED",
+        "cases": [
+          "TC-16",
+          "TC-17"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "TC-01"
+      },
+      {
+        "id": "TC-02"
+      },
+      {
+        "id": "TC-03"
+      },
+      {
+        "id": "TC-04"
+      },
+      {
+        "id": "TC-05"
+      },
+      {
+        "id": "TC-06"
+      },
+      {
+        "id": "TC-07"
+      },
+      {
+        "id": "TC-08"
+      },
+      {
+        "id": "TC-09"
+      },
+      {
+        "id": "TC-10"
+      },
+      {
+        "id": "TC-11"
+      },
+      {
+        "id": "TC-12"
+      },
+      {
+        "id": "TC-13"
+      },
+      {
+        "id": "TC-14"
+      },
+      {
+        "id": "TC-15"
+      },
+      {
+        "id": "TC-16"
+      },
+      {
+        "id": "TC-17"
+      },
+      {
+        "id": "TC-18"
+      },
+      {
+        "id": "TC-19"
+      },
+      {
+        "id": "TC-20"
+      },
+      {
+        "id": "TC-21"
+      },
+      {
+        "id": "TC-22"
+      },
+      {
+        "id": "TC-23"
+      },
+      {
+        "id": "TC-24"
+      },
+      {
+        "id": "TC-25"
+      },
+      {
+        "id": "TC-26"
+      },
+      {
+        "id": "TC-27"
+      },
+      {
+        "id": "TC-28"
+      },
+      {
+        "id": "TC-29"
+      },
+      {
+        "id": "TC-30"
+      },
+      {
+        "id": "TC-31"
+      },
+      {
+        "id": "TC-32"
+      },
+      {
+        "id": "TC-33"
+      },
+      {
+        "id": "TC-34"
+      },
+      {
+        "id": "TC-35"
+      },
+      {
+        "id": "TC-36"
+      }
+    ],
+    "regression": {
+      "total_existing": 15
+    },
+    "max_rework_rounds": 3,
+    "narrative_summary": "With the round-1 fixes in place the developed code passes triage, so the story tests were written and run for the first time: all six acceptance criteria are proven (17 functional tests, red on the old code and green on the new), nothing regressed, and performance improved sharply. One real defect remains: a very large page number (page=2147483647) makes the listing fail with a 500, which the old code did not do. That is the edge-case gap 04 reported this round (G1), now confirmed by execution, so the story goes back to the developer for one more fix.",
+    "plan": {
+      "file": "docs/agent_output/02-story-analysis/plan_JIRA-001.md",
+      "status": "Approved",
+      "approach": "Replace EmployeeController.getAllEmployees()'s List<EmployeeResponse> return with a page envelope. The controller builds a PageRequest from page (default 0) and size (default 20, clamped to a max of 100), and parses an optional sort=field,direction parameter against a whitelist of the six real Employee fields (firstName, lastName, email, department, salary, createdAt); an unknown field or direction throws an IllegalArgumentException, caught by a new GlobalExceptionHandler handler that returns 400 with the existing ErrorResponse shape instead of falling through to the generic 500 handler. EmployeeRepository is extended with JpaSpecificationExecutor<Employee> (no new dependency -- already on the spring-data-jpa classpath) so EmployeeService.getAllEmployees(Pageable, ...) can call findAll(Specification, Pageable) with a Specification that adds a department-equals predicate only when department is supplied and an active-equals predicate only when active is supplied. A new PageResponse<T> DTO (content, page, size, totalElements, totalPages) is introduced; the controller maps the returned Page<Employee> through the existing EmployeeMapper.toResponse and wraps it in PageResponse.",
+      "affectedFiles": [
+        "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+        "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+        "src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java",
+        "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+        "src/main/java/com/example/migrationdemo/dto/PageResponse.java"
+      ],
+      "acceptanceCriteriaPlan": [
+        {
+          "criterion": "GET /api/v1/employees accepts optional page (default 0) and size (default 20, capped at 100 -- clamped, not rejected)",
+          "change": "Controller builds a PageRequest from page/size query params, defaulting each and clamping size to 100 before constructing the PageRequest."
+        },
+        {
+          "criterion": "optional sort=field,direction restricted to real Employee fields, unknown field/direction returns 400 not 500",
+          "change": "Controller parses sort against a whitelist of {firstName, lastName, email, department, salary, createdAt} plus {asc, desc}; a mismatch throws IllegalArgumentException, mapped by a new GlobalExceptionHandler.handleIllegalArgument(...) to 400 using the existing ErrorResponse shape."
+        },
+        {
+          "criterion": "optional department and active query params filter when present, ignored when absent",
+          "change": "EmployeeService.getAllEmployees(...) builds a Specification<Employee> that adds a department-equals predicate only if department is supplied and an active-equals predicate only if active is supplied; EmployeeRepository extends JpaSpecificationExecutor<Employee> to support findAll(Specification, Pageable)."
+        },
+        {
+          "criterion": "response body becomes a page envelope with content/page/size/totalElements/totalPages",
+          "change": "Introduce PageResponse<EmployeeResponse> {content, page, size, totalElements, totalPages}; EmployeeController.getAllEmployees returns PageResponse<EmployeeResponse> built from the Page<Employee> result via EmployeeMapper.toResponse."
+        },
+        {
+          "criterion": "no query params still returns HTTP 200 with the first default-size page",
+          "change": "Default Pageable (page=0, size=20) and an empty/no-op Specification cover the no-params call through the same code path as filtered/sorted requests."
+        },
+        {
+          "criterion": "/api/v1/employees/search and /api/v1/employees/high-earners are unchanged",
+          "change": "No changes to EmployeeController.searchByDepartment, EmployeeController.getHighEarners, or EmployeeService.searchByDepartment/findHighEarners."
+        }
+      ],
+      "risks": [
+        "Breaking response shape: GET /api/v1/employees changes from a bare JSON array to a page envelope, breaking any existing client or test (e.g. EmployeeControllerTest) that expects a bare array; there is no versioned API path to cushion this.",
+        "The sort whitelist must be enforced before Spring Data builds a Sort from the raw string -- an unvalidated unknown property would surface as a PropertyReferenceException at query time and be caught only by the generic 500 handler, not the intended 400.",
+        "Extending EmployeeRepository with JpaSpecificationExecutor<Employee> changes its declared interface; no new Maven dependency is required since spring-boot-starter-data-jpa already provides it."
+      ],
+      "openQuestions": [
+        "Confirm the breaking response-shape change for GET /api/v1/employees (bare array -> page envelope) is acceptable given there is no versioned API path today -- the story explicitly asks the analyst to confirm this before implementation starts."
+      ]
+    },
+    "verification": {
+      "acceptance": {
+        "verdict": "SATISFIED",
+        "plain_summary": "All six acceptance criteria still hold after rework round 1; the rework made the 400 error shape consistent for bad page/size values and made the department filter blank-safe and case-insensitive.",
+        "criteria_results": [],
+        "report": "docs/agent_output/04-verify/acceptance_JIRA-001.md"
+      },
+      "edgecase": {
+        "verdict": "GAPS_FOUND",
+        "plain_summary": "The three gaps from the previous round are fixed, but a very large page number still overflows the row offset and ends in a 500.",
+        "report": "docs/agent_output/04-verify/edgecase_JIRA-001.md"
+      },
+      "behavior": {
+        "verdict": "BEHAVIOR_PRESERVED",
+        "plain_summary": "Every change traces to the plan or to an item of the stage-05 hand-off; nothing unexplained changed.",
+        "out_of_scope_changes": [],
+        "report": "docs/agent_output/04-verify/behavior_JIRA-001.md"
+      }
+    }
+  },
+  "closedAt": "2026-10-08T17:50:08.076Z",
+  "closedBy": "f4cf2225e76f"
+}

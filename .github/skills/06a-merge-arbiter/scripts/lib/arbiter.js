@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 const register = require('../../../00-jira-story-register/scripts/lib/register');
+// Stage 05's review gate is the single source of truth for "may this story leave stage 05?".
+const testExec = require('../../../05a-test-scope-planner/scripts/lib/test-context');
 
 const SKILL_DIR = path.resolve(__dirname, '..', '..');
 const REPO_ROOT = path.resolve(SKILL_DIR, '..', '..', '..');
@@ -72,13 +74,17 @@ function extractField(text, label) {
   return m ? m[1].trim() : null;
 }
 
+/**
+ * The five upstream inputs. `qa` and `build` both come from stage 05's single report
+ * (docs/agent_output/05-test-gate/test-report_<id>.md — its Test Gate and Build fields), and count as
+ * present only once stage 05 lets the story through: PROCEED, or a human Rejected its rework request.
+ * A pending, approved or stale stage-05 review keeps the story out of arbitration.
+ */
 function readUpstream(id) {
   const files = {
     acceptance: path.join(PATHS.VERIFY_DIR, `acceptance_${id}.md`),
     edgecase: path.join(PATHS.VERIFY_DIR, `edgecase_${id}.md`),
     behavior: path.join(PATHS.VERIFY_DIR, `behavior_${id}.md`),
-    qa: path.join(PATHS.QA_DIR, `qa_${id}.md`),
-    build: path.join(PATHS.BUILD_DIR, `build_${id}.md`),
   };
   const out = {};
   for (const [name, file] of Object.entries(files)) {
@@ -87,6 +93,16 @@ function readUpstream(id) {
       present: Boolean(text),
       file: rel(file),
       verdict: text ? (extractField(text, 'Verdict') || extractField(text, 'Status')) : null,
+    };
+  }
+  const gate = testExec.reviewGateFor(id);
+  for (const [name, verdict] of [['qa', gate.testGate], ['build', gate.build]]) {
+    out[name] = {
+      present: gate.ready,
+      file: gate.report,
+      verdict: gate.ready ? verdict : null,
+      gateState: gate.state,
+      reason: gate.ready ? null : gate.reason,
     };
   }
   return out;

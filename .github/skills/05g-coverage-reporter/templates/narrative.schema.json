@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stage-05 narrative — agent judgement",
+  "description": "Written by 05_additional-test-execution to .github/.pipeline-context/test-exec/<id>/narrative.json AFTER reading coverage.json. Plain-language explanation for humans and for 03_developer. It explains the computed numbers; it never restates a different number, never softens a FAILED result and never decides the next step (coverage.json already did).",
+  "type": "object",
+  "required": ["story_id", "summary", "key_findings", "recommendations", "residual_risks"],
+  "additionalProperties": false,
+  "properties": {
+    "story_id": { "type": "string", "minLength": 1 },
+    "summary": {
+      "type": "string",
+      "minLength": 40,
+      "description": "Three to five sentences a product owner can read: is the JIRA story complete, what was proven, what is still wrong."
+    },
+    "key_findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 10 },
+      "description": "The most important facts, each traceable to a test case (TC-##), an AC, a regression or a scan finding."
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["priority", "action", "refs"],
+        "additionalProperties": false,
+        "properties": {
+          "priority": { "enum": ["high", "medium", "low"] },
+          "action": { "type": "string", "minLength": 10, "description": "What the developer (or reviewer) should do — concrete, one action." },
+          "refs": { "type": "array", "items": { "type": "string" }, "description": "TC ids, AC ids, gap ids, test names or rule ids this action resolves." }
+        }
+      }
+    },
+    "residual_risks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 10 },
+      "description": "What this run could not prove (skipped levels, H2-vs-Postgres differences, untested environments)."
+    }
+  }
+}

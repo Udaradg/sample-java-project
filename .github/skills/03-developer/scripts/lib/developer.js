@@ -6,7 +6,9 @@
  * transiently, the throwaway worktree itself, which is never the real working tree.
  */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 
 const SKILL_DIR = path.resolve(__dirname, '..', '..');
@@ -20,10 +22,18 @@ const PATHS = {
   REPO_ROOT,
   DATA_DIR,
   WORK_DIR: path.join(DATA_DIR, 'development'),
-  WORKTREES_DIR: path.join(DATA_DIR, 'development', 'worktrees'),
+  // Outside the repository by default: a short path keeps Windows' 260-character limit away from
+  // deeply nested repository content. Override with DEV_WORKTREE_DIR.
+  WORKTREES_DIR: process.env.DEV_WORKTREE_DIR
+    ? path.resolve(process.env.DEV_WORKTREE_DIR)
+    : path.join(os.tmpdir(), 'pipeline-dev'),
   PLANS_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '02-story-analysis'),
   OUT_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '03-development'),
   OUT_README: path.join(REPO_ROOT, 'docs', 'agent_output', '03-development', 'README.md'),
+  // Read-only here: stage 05 writes developer hand-offs (rework_<id>.md) and assigns them to the
+  // Developer automatically; the Developer acts on them.
+  REWORK_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '05-test-gate'),
+  HANDOFF_DATA_DIR: path.join(DATA_DIR, 'test-exec'),
 };
 
 function rel(target) {
@@ -83,6 +93,59 @@ function currentDevStatus(id) {
 }
 
 // ---------------------------------------------------------------------------
+// Rework requests from stage 05 (human-approved) — read-only
+// ---------------------------------------------------------------------------
+
+/**
+ * Identity of a development diff: sha256 of its LF-normalized text, first 12 hex chars. Must stay
+ * identical to fingerprintText() in 05a-test-scope-planner/scripts/lib/test-context.js — a rework
+ * request names the diff it was raised against by this value.
+ */
+function diffFingerprint(id) {
+  const file = diffPathFor(id);
+  if (!fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 12);
+}
+
+function reworkField(text, label) {
+  const m = new RegExp(`\\|\\s*\\*\\*${label}\\*\\*\\s*\\|\\s*([^|\\n]+)\\|`).exec(text);
+  return m ? m[1].trim() : null;
+}
+
+/** The stage-05 developer hand-off for a story (rework_<id>.md), or null. */
+function readRework(id) {
+  const file = reworkPathFor(id);
+  if (!fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  const round = Number.parseInt(reworkField(text, 'Round') || '', 10);
+  return {
+    file,
+    relativeFile: rel(file),
+    status: (reworkField(text, 'Status') || '').replace(/[^A-Za-z]/g, ''),
+    fingerprint: (reworkField(text, 'Diff fingerprint') || '').replace(/`/g, '').trim(),
+    round: Number.isFinite(round) ? round : 1,
+  };
+}
+
+/**
+ * A rework is pending when stage 05 has ASSIGNED the hand-off to the Developer (automatically — no
+ * human approval) AND it was raised against the diff that is current now (once the Developer
+ * captures a new diff it no longer is).
+ */
+function pendingRework(id) {
+  const rework = readRework(id);
+  if (!rework || rework.status !== 'Assigned') return null;
+  return rework.fingerprint === diffFingerprint(id) ? rework : null;
+}
+
+/** The machine-readable hand-off (issues ISS-01…, suggestions, plan, 04 analysis), or null. */
+function readHandoffJson(id) {
+  const file = path.join(PATHS.HANDOFF_DATA_DIR, id, 'handoff.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+// ---------------------------------------------------------------------------
 // Isolated worktree + Maven (no wrapper is committed in this repo — use `mvn` on PATH)
 // ---------------------------------------------------------------------------
 
@@ -93,7 +156,7 @@ function run(cmd, args, options) {
 
 function removeWorktreeIfPresent(worktreeDir) {
   if (!fs.existsSync(worktreeDir)) return;
-  const result = run('git', ['worktree', 'remove', '--force', worktreeDir]);
+  const result = run('git', ['-c', 'core.longpaths=true', 'worktree', 'remove', '--force', worktreeDir]);
   if (result.status !== 0) {
     run('git', ['worktree', 'prune']);
     fs.rmSync(worktreeDir, { recursive: true, force: true });
@@ -125,6 +188,8 @@ const resultPathFor = (id) => path.join(PATHS.WORK_DIR, `${id}.result.json`);
 const devNotesPathFor = (id) => path.join(PATHS.WORK_DIR, `${id}.dev-notes.json`);
 const diffPathFor = (id) => path.join(PATHS.OUT_DIR, `dev_${id}.diff`);
 const devReportPathFor = (id) => path.join(PATHS.OUT_DIR, `dev_${id}.md`);
+const reworkPathFor = (id) => path.join(PATHS.REWORK_DIR, `rework_${id}.md`);
+const reworkMarkerPathFor = (id) => path.join(PATHS.WORK_DIR, `${id}.rework.json`);
 
 module.exports = {
   ...PATHS,
@@ -144,4 +209,10 @@ module.exports = {
   devNotesPathFor,
   diffPathFor,
   devReportPathFor,
+  diffFingerprint,
+  readRework,
+  pendingRework,
+  readHandoffJson,
+  reworkPathFor,
+  reworkMarkerPathFor,
 };

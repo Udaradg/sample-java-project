@@ -23,7 +23,7 @@ user's real tree.
 | Path | Purpose |
 |---|---|
 | `scripts/lib/developer.js` | Path resolution, plan parsing, workload listing, worktree/Maven helpers |
-| `scripts/create-worktree.js` | Creates the throwaway worktree for a story; prints its path to edit in |
+| `scripts/create-worktree.js` | Creates the throwaway worktree for a story; prints its path to edit in (`--rework`: starts from the current diff) |
 | `scripts/finalize-change.js` | Captures the diff, compiles it, writes the result, removes the worktree |
 | `scripts/render-dev-report.js` | Renders the agent's narrative + the script's result into the dev report |
 | `scripts/list-workload.js` | CLI: every plan and its current development status |
@@ -39,7 +39,8 @@ Zero dependencies, no `npm install`.
    it implements. If its `Status` is anything other than `Approved` — `Proposed`, `Rejected`, or
    missing — **refuse clearly and stop**; do not implement it anyway.
 3. `node scripts/create-worktree.js --story JIRA-001` — creates an isolated worktree and prints its
-   path (`.github/.pipeline-context/development/worktrees/<id>/`).
+   path (`%TEMP%/pipeline-dev/<id>/` by default — a short path outside the repository; override with
+   `DEV_WORKTREE_DIR`).
 4. **Edit the source files inside that worktree path** — not the real repository — using your
    normal file-editing tools, implementing exactly the plan's `acceptanceCriteriaPlan`. Keep the
    diff to the plan's `affectedFiles` unless the plan itself is wrong, in which case say so instead
@@ -58,7 +59,39 @@ Zero dependencies, no `npm install`.
 ## Default behaviour
 
 With no argument, process every plan whose `Status` is `Approved` and that has no development
-report yet. Narrow to one story only when named.
+report yet, plus every story that stage 05 has handed back (`rework_<id>.md` Status `Assigned`).
+Narrow to one story only when named.
+
+## Rework mode (automatic hand-off from stage 05)
+
+When stage 05 finds issues in the developed code it writes `docs/agent_output/05-test-gate/rework_<id>.md`
+(human-readable) and `.github/.pipeline-context/test-exec/<id>/handoff.json` (machine-readable) and
+sets `Status: Assigned` — **no human approval**. `list-workload.js` shows the story as `REWORK rN`.
+
+The hand-off contains everything needed for one fix pass:
+
+| Section | Use it for |
+|---|---|
+| 2 · Issues to fix (`ISS-01`, …) | what is wrong — evidence, failing test, related AC/gap, suggested fix |
+| 3 · 02_story-analyst plan | the scope and approach you must stay within |
+| 4 · 04_existing-app-test-agent analysis | acceptance/edge-case/behavior findings and how stage 05 settled the gaps |
+| 5 · 05 suggestions | prioritized fix suggestions (guidance, not scope) |
+| 6 · Acceptance criteria | the target |
+
+```powershell
+node scripts/create-worktree.js --story JIRA-001 --rework   # current diff re-applied, issues listed
+# fix the issues inside the worktree (plan scope; suggestions as guidance)
+node scripts/finalize-change.js --story JIRA-001            # records the rework round in result.json
+# dev-notes.json: reworkItemsAddressed = one entry per ISS id
+node scripts/render-dev-report.js --story JIRA-001          # dev report shows the round and each ISS
+```
+
+Do **not** write new unit tests for the rework — stage 05 re-runs its own (locked) tests on the fix.
+Update an existing test only when the hand-off marks it stale.
+
+`create-worktree.js --rework` refuses when the hand-off is not `Assigned` or was raised against an
+older diff. The fingerprint is sha256 of the LF-normalized diff (first 12 hex) — the same value stage
+05 computes. `finalize-change.js` marks new untracked files intent-to-add so they are part of the diff.
 
 ## Constraints
 

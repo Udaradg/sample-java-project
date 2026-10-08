@@ -6,9 +6,9 @@
 ship decision, with optional cleared-only PR publication on explicit request.**
 
 ![Agents](https://img.shields.io/badge/Agents-7-1F3864?style=for-the-badge)
-![Skills](https://img.shields.io/badge/Skills-12-2E5FD9?style=for-the-badge)
+![Skills](https://img.shields.io/badge/Skills-17-2E5FD9?style=for-the-badge)
 ![Pipeline stages](https://img.shields.io/badge/Pipeline_stages-9-6E86E8?style=for-the-badge)
-![Zero-dependency skills](https://img.shields.io/badge/Zero--dep_skills-9_of_12-3DA35B?style=for-the-badge)
+![Zero-dependency skills](https://img.shields.io/badge/Zero--dep_skills-13_of_17-3DA35B?style=for-the-badge)
 ![PR publication](https://img.shields.io/badge/PR_publish-explicit%20cleared--only-A0399B?style=for-the-badge)
 
 </div>
@@ -128,12 +128,12 @@ Each agent is a markdown persona in [`agents/`](./agents/), numbered in executio
 | # | Agent | What it does | Writes |
 |:--|:--|:--|:--|
 | **04** | `04_existing-app-test-agent` | Runs three static, reasoning-based checks against the implemented change: **acceptance-check** (does every acceptance criterion hold in the patched code?), **edge-case review** (does the change survive boundary/error conditions the plan didn't cover?), **behavior guard** (did real behavior change beyond what the plan intended?). | `04-verify/acceptance_*`, `edgecase_*`, `behavior_*` |
-| **05** | `05_additional-test-execution` | Drafts exactly one new regression test, then a **script** applies and runs it for real (the agent cannot interpret or override the exit code); then runs `mvn verify` plus a dependency-tree diff — **zero agent-authored content** in that half, deliberately, because there is nothing here to author. | `05-test-gate/qa_*`, `build_*` |
+| **05** | `05_additional-test-execution` | **Proves whether the JIRA story is 100% complete.** Maps every acceptance criterion to tests, writes functional, security, performance and reliability tests for the changed section, and has **scripts** run them on the old and the new code (red → green), with the full existing suite (baseline-relative), the build and changed-line coverage. Triages first — **no new tests when the developed code is already broken**. Scores JIRA story completion % and an overall %; whenever issues are found it **hands the story back to 03 automatically** (no human approval) with the issues, its suggestions, the 02 plan and the 04 analysis. | `05-test-gate/test-report_*`, `rework_*`, `charts/` |
 | **06** | `06_audit-and-pr` | Aggregates all five upstream reports into one deterministic weighted score against hard gates — **the only agent that may declare a change safe to ship** — then writes PR content and a full chain-of-custody audit trail, **always**, Cleared or Blocked. It creates a PR only when explicitly requested for a Cleared verdict. | `06-ship/verdict_*`, `pr_*`, `audit_*` |
 
 ---
 
-## The 12 skills
+## The 17 skills
 
 An **agent** is the persona and the judgement. A **skill** is the toolbox it drives: deterministic
 Node scripts, JSON schemas, and templates. Skills live in [`skills/`](./skills/) and are numbered to
@@ -150,12 +150,17 @@ flowchart LR
 
   AV["1 agent<br/>04_existing-app-test-agent"] -->|"runs all three checks"| K6["04-verify"]
 
+  AT["1 agent<br/>05_additional-test-execution"] -->|"plan"| K5A["05a-test-scope-planner"]
+  K5A -->|"write tests with"| K5T["05c functional · 05d security<br/>05e performance · 05f reliability"]
+  K5T -->|"run"| K5B["05b-test-executor"]
+  K5B -->|"score + report"| K5G["05g-coverage-reporter"]
+
   classDef skill fill:#2E5FD9,stroke:#1e42a0,color:#fff,font-weight:bold
   classDef agent fill:#1F3864,stroke:#14254a,color:#fff,font-weight:bold
   classDef shared fill:#A0399B,stroke:#732770,color:#fff,font-weight:bold
-  class K1,K2,K3,K4 skill
+  class K1,K2,K3,K4,K5A,K5T,K5B,K5G skill
   class K0,K6 shared
-  class A0,AA,AV agent
+  class A0,AA,AV,AT agent
 ```
 
 | Skill | Run by | Purpose |
@@ -168,15 +173,20 @@ flowchart LR
 | `02-story-analyst` | 02 | Story/architecture fact collection, plan schema, plan rendering |
 | `03-developer` | 03 | Worktree creation, diff capture + compile verification, dev-report rendering |
 | `04-verify` | 04 | One agent, three independent checks (acceptance, edge-case, behavior guard) against identical inputs |
-| `05a-qa-runner` | 05 (Gate 1) | Regression-test scaffolding + deterministic test gate |
-| `05b-build-gatekeeper` | 05 (Gate 2) | `mvn verify` + dependency-tree diff gate |
+| `05a-test-scope-planner` | 05 | Story scope facts (ACs, changed endpoints, 04 gaps) + the **100% planned AC-coverage gate**; shared stage-05 library and review gate |
+| `05b-test-executor` | 05 | Baseline / red / green runs in isolated worktrees: old vs new results, baseline-relative regression, build, JaCoCo, dependency drift |
+| `05c-functional-tester` | 05 | Reference: every acceptance criterion → executed tests (Spring Boot + H2) |
+| `05d-security-tester` | 05 | Reference + static scan: auth, injection, input abuse, error leaks; `rules.json` |
+| `05e-performance-tester` | 05 | Reference: SQL counts, paging in SQL, payload and latency with budgets |
+| `05f-reliability-tester` | 05 | Reference: 04 gaps as tests, boundaries, API compatibility, integrity, concurrency, DB compatibility |
+| `05g-coverage-reporter` | 05 | Scoring (`scoring.json`), proceed/rework decision, charted report, rework request |
 | `06a-merge-arbiter` | 06 (Part 1) | Deterministic scoring against externalised weights |
 | `06b-scribe` | 06 (Part 2) | Chain-of-custody collection + PR/audit rendering |
 
 > **Skill folders are numbered to match the agent that runs them**, exactly like the Architect's
 > `01a`–`01d`. `00-jira-story-register` keeps its own `00` prefix — it's shared infrastructure with
 > no single owning agent. This repo has no committed `mvnw` wrapper and is a single Maven module
-> (no submodules), so `03-developer`, `05a-qa-runner`, and `05b-build-gatekeeper` invoke `mvn`
+> (no submodules), so `03-developer` and `05b-test-executor` invoke `mvn`
 > directly on PATH at the worktree root rather than resolving a per-module wrapper script.
 
 ---
@@ -206,7 +216,8 @@ flowchart TD
   VER[/"04-verify/<br/>acceptance · edgecase · behavior"/]
 
   QA["05_additional-test-execution"]
-  QAD[/"05-test-gate/<br/>qa_* + build_*"/]
+  QAD[/"05-test-gate/<br/>test-report_&lt;id&gt;.md<br/>JIRA completion % · overall %"/]
+  RW[/"05-test-gate/<br/>rework_&lt;id&gt;.md<br/>developer hand-off (automatic)"/]
 
   MA["06_audit-and-pr (arbitrate)"]
   VD[/"06-ship/verdict_&lt;id&gt;.md<br/>Cleared | Blocked"/]
@@ -228,7 +239,9 @@ flowchart TD
   DV --> QA
   QA --> QAD
   VER --> MA
-  QAD --> MA
+  QAD -->|"proceed"| MA
+  QAD -.->|"issues found"| RW
+  RW -.->|"Assigned (auto)"| DEV
   MA --> VD
   VD --> SC
   SC --> OUT
@@ -248,6 +261,7 @@ flowchart TD
   class SA pa2
   class DEV pb
   class GATE human
+  class RW data
   class V1,QA pc
   class MA,SC ship
 ```
@@ -304,17 +318,19 @@ time):
 | `.pipeline-context/analysis/` | Story/impact-analysis facts + agent-authored plan JSON |
 | `.pipeline-context/development/` | Development results (compile facts) + agent dev-notes |
 | `.pipeline-context/verify/` · `merge/` · `scribe/` | Phase C facts, scores and narratives |
+| `.pipeline-context/test-exec/<id>/` | Stage-05 scope, test matrix, **the story tests themselves** (`tests/`), execution results, scores, narrative |
 
 ---
 
 ## Human checkpoints
 
-The pipeline stops and waits for a person **twice** — both deliberately placed where automation
+The pipeline stops and waits for a person **twice** (plus an escalation safety stop) — each deliberately placed where automation
 should not be trusted alone.
 
 | # | Where | What the human does | Why here |
 |:--|:--|:--|:--|
 | 1️⃣ | After **02 · Story / Impact Analyst** | Edits the plan's `Status` from `Proposed` → `Approved` (or `Rejected`) | **No code is written before this.** A human signs off on the *approach* while changing it is still cheap |
+| ⚠️ | Only if the automatic **05 → 03** rework loop exceeds 3 rounds | Sets the escalated `rework_<id>.md` `Status` to `Assigned` (one more round) or `Accepted` (continue to 06 as is), or revises the plan | Normal rework needs no human: stage 05 hands issues to 03 automatically. A loop that does not converge usually means the plan is wrong |
 | 2️⃣ | After **06 · Audit & PR, Part 2 (write up)** | Explicitly requests publication for a Cleared verdict | Agent 06 revalidates the rendered diff in an isolated worktree, then creates and pushes a PR branch |
 
 `03_developer` refuses — plainly, without negotiating — any plan not marked `Approved` before it
@@ -377,8 +393,10 @@ flowchart TD
 | 04 · Acceptance-check | `verdict` | `SATISFIED` \| `NOT_SATISFIED` \| `INCONCLUSIVE` |
 | 04 · Edge-case review | `verdict` | `NO_GAPS_FOUND` \| `GAPS_FOUND` \| `INCONCLUSIVE` |
 | 04 · Behavior guard | `verdict` | `BEHAVIOR_PRESERVED` \| `BEHAVIOR_CHANGED` \| `INCONCLUSIVE` |
-| 05 · QA | `Status` | `Passed` \| `Failed` &nbsp;*(script-decided from the real exit code)* |
-| 05 · Build | `Status` | `Passed` \| `Failed` &nbsp;*(script-decided from the real exit code)* |
+| 05 · Story tests | `JIRA Story Completion` / `Overall Score` | percentages *(script-computed from executed tests)* |
+| 05 · Story tests | `Next Step` | `PROCEED_TO_AUDIT` \| `REWORK_RECOMMENDED` |
+| 05 · Story tests | `Test Gate` / `Build` | `Passed` \| `Failed` &nbsp;*(Build is baseline-relative: only tests that newly fail count)* |
+| 05 · Developer hand-off | `Status` | `Assigned` *(automatic)* → `Closed` *(a later diff passes)*; `Escalated` after 3 rounds → `Assigned` \| `Accepted` *(human)* |
 | 06 · Verdict | `Decision` | `Cleared` \| `Blocked` |
 
 > Stages 04–05 accept `Compile Failed` changes too — a change that doesn't build still has a real
@@ -421,10 +439,10 @@ Full file contract: [`docs/agent_output/00-jira-stories/README.md`](../docs/agen
 │   ├── 02_story-analyst.agent.md            plan (⏸ human approval)
 │   ├── 03_developer.agent.md                implement, the only agent that writes code
 │   ├── 04_existing-app-test-agent.agent.md  acceptance + edge-case + behavior guard
-│   ├── 05_additional-test-execution.agent.md  QA gate + build gate
+│   ├── 05_additional-test-execution.agent.md  triage + story tests: JIRA completion % + overall % → auto hand-off to 03
 │   └── 06_audit-and-pr.agent.md             arbitrate (Cleared|Blocked) then write up
 │
-├── skills/                      12 toolboxes, numbered to the agent(s) that run them
+├── skills/                      17 toolboxes, numbered to the agent(s) that run them
 │   ├── 00-jira-story-register/  shared by every story-consuming agent
 │   ├── 01a-code-cartographer/   ┐
 │   ├── 01b-context-weaver/      ├─ the Architect runs all four, in order
@@ -433,8 +451,13 @@ Full file contract: [`docs/agent_output/00-jira-stories/README.md`](../docs/agen
 │   ├── 02-story-analyst/
 │   ├── 03-developer/
 │   ├── 04-verify/               all three checks run by 04_existing-app-test-agent
-│   ├── 05a-qa-runner/           ┐ both run by 05_additional-test-execution
-│   ├── 05b-build-gatekeeper/    ┘
+│   ├── 05a-test-scope-planner/  ┐
+│   ├── 05b-test-executor/       │
+│   ├── 05c-functional-tester/   │
+│   ├── 05d-security-tester/     ├─ all run by 05_additional-test-execution
+│   ├── 05e-performance-tester/  │   (each has a reference.md)
+│   ├── 05f-reliability-tester/  │
+│   ├── 05g-coverage-reporter/   ┘  + scoring.json
 │   ├── 06a-merge-arbiter/       + scoring.json
 │   └── 06b-scribe/
 │
@@ -447,7 +470,7 @@ docs/agent_output/                generated deliverables — committed
 ├── 02-story-analysis/           ⏸ human approves here; plan_*.md
 ├── 03-development/               dev_*.md/.diff
 ├── 04-verify/                    acceptance · edgecase · behavior
-├── 05-test-gate/                 qa_*.md + build_*.md
+├── 05-test-gate/                 test-report_*.md · rework_*.md (developer hand-off) · charts/
 └── 06-ship/                      verdict · pr · audit
 ```
 
@@ -474,7 +497,7 @@ cd ../01c-graph-forge
 Copy-Item .env.example .env      # then fill in NEO4J_URI / USERNAME / PASSWORD
 ```
 
-> Skills `00`, `02`, `03`, `04`, `05a`, `05b`, `06a` and `06b` have **zero dependencies** — nothing
+> Skills `00`, `02`, `03`, `04`, `05a`–`05g`, `06a` and `06b` have **zero dependencies** — nothing
 > to install.
 
 **Then drive it from Copilot Chat**, one agent at a time, in numeric order:
@@ -485,7 +508,7 @@ run the 02_story-analyst agent      → grounds a JIRA story in the codebase, wr
                                        (approve one by hand ⏸, then re-run to confirm)
 run the 03_developer agent          → implements the approved plan as a real, compiled diff
 run the 04_existing-app-test-agent agent  → acceptance-check + edge-case review + behavior guard
-run the 05_additional-test-execution agent → QA gate + build gate
+run the 05_additional-test-execution agent → story tests: is the JIRA story 100% complete? (issues → back to 03 automatically)
 run the 06_audit-and-pr agent        → arbitrate, then write PR + audit content
 ```
 
@@ -510,7 +533,7 @@ cd ../06a-merge-arbiter;                    node scripts/list-merge-workload.js
 | 🔒 **Never touch the working tree** | Every change is made inside a throwaway `git worktree` created from `HEAD` and destroyed immediately after its diff is captured |
 | 📏 **Facts ≠ judgement** | Collected by scripts, authored by agents, merged by renderers — in separate files |
 | 🎯 **One job per agent** | No agent both writes code and judges it; no agent both plans a change and implements it |
-| ⚖️ **Determinism where it counts** | QA, build and scoring outcomes are decided by scripts and exit codes; agents cannot soften a `FAIL` |
+| ⚖️ **Determinism where it counts** | Test results (old and new code), build, coverage and every score are decided by scripts; agents cannot soften a `FAIL` |
 | 📚 **Externalised knowledge** | Scoring weights are editable JSON, not logic buried in code |
 | 🧾 **Always leave a record** | The Scribe writes an audit trail for Blocked changes too — a rejection is evidence, not a dead end |
 | 🚫 **Read-only inputs** | The story backlog and every upstream report are never written to by a downstream stage |

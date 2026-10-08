@@ -1,6 +1,6 @@
 ---
 name: 03-developer
-description: "Implements an Approved story plan as a real code change inside a throwaway git worktree. The only agent in this pipeline that writes application code. Use to implement a story or turn an approved plan into a diff."
+description: "Implements an Approved story plan as a real code change inside a throwaway git worktree, and reworks it when a human approves a stage-05 rework request. The only agent in this pipeline that writes application code. Use to implement a story, turn an approved plan into a diff, or fix an approved rework request."
 tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill, TodoWrite
 skills: [03-developer]
 ---

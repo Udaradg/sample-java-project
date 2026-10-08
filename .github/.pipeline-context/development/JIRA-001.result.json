@@ -1,7 +1,13 @@
 {
-  "generatedAt": "2026-09-22T04:11:49.154Z",
+  "generatedAt": "2026-10-08T17:17:23.203Z",
   "id": "JIRA-001",
-  "worktree": ".github/.pipeline-context/development/worktrees/JIRA-001",
+  "worktree": "C:/Users/USER/AppData/Local/Temp/pipeline-dev/JIRA-001",
+  "rework": {
+    "round": 2,
+    "request": "docs/agent_output/05-test-gate/rework_JIRA-001.md",
+    "baseFingerprint": "b9d25dd663ea",
+    "startedAt": "2026-10-08T17:17:14.014Z"
+  },
   "hasChanges": true,
   "diffFile": "docs/agent_output/03-development/dev_JIRA-001.diff",
   "changedFiles": [
@@ -9,7 +15,8 @@
     "src/main/java/com/example/migrationdemo/dto/PageResponse.java",
     "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
     "src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java",
-    "src/main/java/com/example/migrationdemo/service/EmployeeService.java"
+    "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+    "src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java"
   ],
   "steps": [
     {

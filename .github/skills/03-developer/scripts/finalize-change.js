@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   WORK_DIR, OUT_DIR, rel, resolvePlan, run, runMaven, removeWorktreeIfPresent, worktreeDirFor,
-  tail, resultPathFor, diffPathFor,
+  tail, resultPathFor, diffPathFor, reworkMarkerPathFor,
 } = require('./lib/developer');
 
 function parseArgs(argv) {
@@ -39,8 +39,12 @@ function main() {
   }
 
   const record = { generatedAt: new Date().toISOString(), id: plan.id, worktree: rel(worktreeDir) };
+  const markerFile = reworkMarkerPathFor(plan.id);
+  if (fs.existsSync(markerFile)) record.rework = JSON.parse(fs.readFileSync(markerFile, 'utf8'));
 
   try {
+    // Mark untracked files intent-to-add so brand-new source files appear in the diff too.
+    run('git', ['add', '--intent-to-add', '--all'], { cwd: worktreeDir });
     const diff = run('git', ['diff', '--no-color', 'HEAD'], { cwd: worktreeDir });
     const diffText = diff.stdout || '';
     record.hasChanges = diffText.trim().length > 0;
@@ -75,6 +79,7 @@ function main() {
 
   fs.mkdirSync(WORK_DIR, { recursive: true });
   fs.writeFileSync(resultPathFor(plan.id), JSON.stringify(record, null, 2));
+  if (fs.existsSync(markerFile)) fs.rmSync(markerFile);
 
   console.log(`${plan.id} — ${record.hasChanges ? (record.compiled ? 'COMPILED' : 'COMPILE FAILED') : 'NO CHANGES'} (${record.stage})`);
   if (record.diffFile) console.log(`  diff: ${record.diffFile}`);

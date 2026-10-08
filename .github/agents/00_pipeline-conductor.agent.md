@@ -30,14 +30,31 @@ invoke stages 3–6 for a story without an `Approved` plan.
 ### Resume
 
 For `resume`, first invoke `02_story-analyst` so it discovers plans whose status has changed to
-`Approved` and refreshes anything stale. Then invoke the remaining stages in order, for every story
+`Approved` and refreshes anything stale. Stories that already have a development report re-enter at
+the stage their state calls for (for example, an `Assigned` stage-05 hand-off re-enters at
+`03_developer` in rework mode). Then invoke the remaining stages in order, for every story
 whose plan is `Approved`:
 
 1. `03_developer` — implements the approved plan as a real, compiled code change inside a
    throwaway worktree.
 2. `04_existing-app-test-agent` — acceptance-check, edge-case review, behavior guard.
-3. `05_additional-test-execution` — QA gate + build gate.
-4. `06_audit-and-pr` — arbitrate (Cleared/Blocked), then write PR + audit content.
+3. `05_additional-test-execution` — story tests: triages the developed code, proves every
+   acceptance criterion with executed tests, plus security, performance, reliability, regression and
+   build; scores JIRA story completion and an overall percentage.
+4. **Stage-05 gate (automatic — no human approval)** — read the `Next Step` and `Developer Hand-off`
+   rows of `docs/agent_output/05-test-gate/test-report_<id>.md` (or run
+   `node .github/skills/05a-test-scope-planner/scripts/list-workload.js`):
+   - `PROCEED` (`PROCEED_TO_AUDIT`) → continue to step 5.
+   - `REWORK_ASSIGNED` (`rework_<id>.md` Status `Assigned`) → **rework loop, immediately**:
+     `03_developer` (rework mode — it reads the hand-off with the issues, the 02 plan, the 04
+     analysis and the stage-05 suggestions) → `04_existing-app-test-agent` →
+     `05_additional-test-execution` (same tests), all for that story id; then evaluate this gate
+     again.
+   - `ESCALATED` (the loop exceeded `max_rework_rounds`, 3) → **stop for this story** and report that
+     a human decides: revise the plan with 02, set `Status` to `Assigned` for one more round, or set
+     it to `Accepted` to continue to 06 as it is.
+   - `ACCEPTED_AS_IS` → continue to step 5.
+5. `06_audit-and-pr` — arbitrate (Cleared/Blocked), then write PR + audit content.
 
 Each agent must process only its own ready workload. A missing, refused, or failed prerequisite is a
 reported blocker, never a reason to manufacture output or skip a gate.
@@ -55,6 +72,10 @@ from filenames or report contents.
   `Proposed` as `Approved`.
 - Do not dispatch `03_developer`, the test stages, the build stage, merge arbitration, or PR
   publication for a plan that is not `Approved`.
+- Stage-05 hand-offs are automatic: an `Assigned` hand-off goes to `03_developer` without asking
+  anyone. Never edit the `Status` of `docs/agent_output/05-test-gate/rework_<id>.md`, never continue
+  past an `Escalated` hand-off without a human decision, and never dispatch `06_audit-and-pr` for a
+  story whose stage-05 gate is not `PROCEED` or `ACCEPTED_AS_IS`.
 - `06_audit-and-pr` may create a PR only when the user explicitly asks it to and its existing
   Cleared-verdict rule is satisfied.
 - Never report a later stage as complete merely because it was invoked. Relay each specialist's
@@ -75,5 +96,8 @@ from filenames or report contents.
 
 Return a compact pipeline ledger: each invoked stage, its story coverage, generated report paths,
 and any stopped gate or blocker. For plans awaiting approval, name the plan files and state that a
-human must change `Status` to `Approved` before `resume` can continue. Link only to generated
+human must change `Status` to `Approved` before `resume` can continue. For every stage-05 hand-off,
+list the rounds that ran (issues handed to 03, what changed, the score after each round). For an
+escalated hand-off, name `rework_<id>.md` with the story's completion and overall percentages and
+state the human's choices (revise the plan / `Assigned` / `Accepted`). Link only to generated
 workspace documents; do not paste their contents.

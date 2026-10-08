@@ -1,0 +1,494 @@
+{
+  "story_id": "JIRA-001",
+  "strategy": "Every acceptance criterion is proven over HTTP against the real application (controller, service, JPA) on the H2 test profile. New behaviour is proven red-to-green (fails on the old code, passes on the new code); AC5/AC6 behaviour that must survive is proven green-to-green. Security probes target the five new query parameters (including 04 gap G1, the page-offset overflow); performance checks capture SQL and measure payload/latency on 2,000 rows; reliability tests lock in the error-shape and filter behaviour fixed in rework round 1.",
+  "test_cases": [
+    {
+      "id": "TC-01",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "No parameters returns page 0 with the default size 20",
+      "kind": "positive",
+      "covers": [
+        "AC1",
+        "AC5"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_noParams_returnsFirstPageWithDefaultSize20",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-02",
+      "category": "functional",
+      "subcategory": "validation",
+      "title": "size=500 is clamped to 100, not rejected",
+      "kind": "boundary",
+      "covers": [
+        "AC1"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_sizeAbove100_isClampedTo100",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-03",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "page=1&size=10 returns that slice",
+      "kind": "positive",
+      "covers": [
+        "AC1"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac1_explicitPageAndSize_returnsRequestedSlice",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-04",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "sort=salary,desc orders highest salary first",
+      "kind": "positive",
+      "covers": [
+        "AC2"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortBySalaryDesc_ordersHighestFirst",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-05",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "sort=lastName,desc orders reverse alphabetically",
+      "kind": "positive",
+      "covers": [
+        "AC2"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_sortByLastNameDesc_ordersReverseAlphabetically",
+      "expect_old": "FAIL",
+      "severity": "medium",
+      "source": "story"
+    },
+    {
+      "id": "TC-06",
+      "category": "functional",
+      "subcategory": "validation",
+      "title": "Unknown sort field returns 400 with the ErrorResponse shape",
+      "kind": "negative",
+      "covers": [
+        "AC2"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortField_returns400WithErrorResponse",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-07",
+      "category": "functional",
+      "subcategory": "validation",
+      "title": "Unknown sort direction returns 400 with the ErrorResponse shape",
+      "kind": "negative",
+      "covers": [
+        "AC2"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_unknownSortDirection_returns400WithErrorResponse",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-08",
+      "category": "functional",
+      "subcategory": "validation",
+      "title": "Malformed sort (no direction) returns 400",
+      "kind": "negative",
+      "covers": [
+        "AC2"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac2_malformedSortWithoutDirection_returns400",
+      "expect_old": "FAIL",
+      "severity": "medium",
+      "source": "plan-risk"
+    },
+    {
+      "id": "TC-09",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "department + active filters return only matching rows",
+      "kind": "positive",
+      "covers": [
+        "AC3"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentAndActiveFilter_returnsOnlyMatchingRows",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-10",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "active=false returns only inactive employees",
+      "kind": "positive",
+      "covers": [
+        "AC3"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_activeFalseFilter_returnsOnlyInactive",
+      "expect_old": "FAIL",
+      "severity": "medium",
+      "source": "story"
+    },
+    {
+      "id": "TC-11",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "department alone filters to that department",
+      "kind": "positive",
+      "covers": [
+        "AC3"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_departmentOnlyFilter_returnsThatDepartment",
+      "expect_old": "FAIL",
+      "severity": "medium",
+      "source": "story"
+    },
+    {
+      "id": "TC-12",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "No filters returns every employee",
+      "kind": "boundary",
+      "covers": [
+        "AC3"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac3_noFilters_returnsEveryEmployee",
+      "expect_old": "FAIL",
+      "severity": "medium",
+      "source": "story"
+    },
+    {
+      "id": "TC-13",
+      "category": "functional",
+      "subcategory": "contract",
+      "title": "Response is a page envelope with content/page/size/totalElements/totalPages",
+      "kind": "positive",
+      "covers": [
+        "AC4"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_responseIsPageEnvelopeWithAllFields",
+      "expect_old": "FAIL",
+      "severity": "critical",
+      "source": "story"
+    },
+    {
+      "id": "TC-14",
+      "category": "functional",
+      "subcategory": "contract",
+      "title": "Envelope items keep the EmployeeResponse fields",
+      "kind": "positive",
+      "covers": [
+        "AC4"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac4_contentItemsKeepEmployeeResponseShape",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-15",
+      "category": "functional",
+      "subcategory": "happy-path",
+      "title": "No parameters still returns HTTP 200",
+      "kind": "unchanged",
+      "covers": [
+        "AC5"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac5_noParams_stillReturns200",
+      "expect_old": "PASS",
+      "severity": "critical",
+      "source": "story"
+    },
+    {
+      "id": "TC-16",
+      "category": "functional",
+      "subcategory": "api-compat",
+      "title": "/search still returns a bare, case-insensitive array",
+      "kind": "unchanged",
+      "covers": [
+        "AC6"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_searchEndpoint_unchanged_bareArrayCaseInsensitive",
+      "expect_old": "PASS",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-17",
+      "category": "functional",
+      "subcategory": "api-compat",
+      "title": "/high-earners still returns active employees above the threshold, highest first",
+      "kind": "unchanged",
+      "covers": [
+        "AC6"
+      ],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest#ac6_highEarnersEndpoint_unchanged_activeAboveThresholdDescending",
+      "expect_old": "PASS",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-18",
+      "category": "security",
+      "subcategory": "auth",
+      "title": "No credentials returns 401",
+      "kind": "unchanged",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_noCredentials_returns401",
+      "expect_old": "PASS",
+      "severity": "critical",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-19",
+      "category": "security",
+      "subcategory": "auth",
+      "title": "Wrong password returns 401",
+      "kind": "unchanged",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_wrongPassword_returns401",
+      "expect_old": "PASS",
+      "severity": "critical",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-20",
+      "category": "security",
+      "subcategory": "auth",
+      "title": "Valid HTTP Basic credentials return 200",
+      "kind": "unchanged",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_validBasicAuth_returns200",
+      "expect_old": "PASS",
+      "severity": "high",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-21",
+      "category": "security",
+      "subcategory": "injection",
+      "title": "SQL injection through sort is rejected with 400 and the table survives",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInSort_isRejectedWith400",
+      "expect_old": "ANY",
+      "severity": "critical",
+      "source": "checklist",
+      "rationale": "sort feeds ORDER BY; only the whitelist stands between request input and SQL."
+    },
+    {
+      "id": "TC-22",
+      "category": "security",
+      "subcategory": "injection",
+      "title": "SQL injection through department is bound as plain text",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_sqlInjectionInDepartment_isTreatedAsPlainText",
+      "expect_old": "ANY",
+      "severity": "critical",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-23",
+      "category": "security",
+      "subcategory": "error-leak",
+      "title": "Error bodies do not leak stack traces, SQL or class names",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_errorResponse_doesNotLeakInternals",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-24",
+      "category": "security",
+      "subcategory": "input-abuse",
+      "title": "page=2147483647 does not cause a server error",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageNumber_doesNotCauseServerError",
+      "expect_old": "ANY",
+      "severity": "high",
+      "source": "edge-case-gap",
+      "rationale": "04 gap G1: page * size can overflow the integer row offset JPA uses.",
+      "gap_refs": [
+        "G1"
+      ]
+    },
+    {
+      "id": "TC-25",
+      "category": "security",
+      "subcategory": "input-abuse",
+      "title": "size=2147483647 is capped at 100 (no unbounded reads)",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_hugePageSize_isCappedNotHonoured",
+      "expect_old": "ANY",
+      "severity": "high",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-26",
+      "category": "security",
+      "subcategory": "input-abuse",
+      "title": "page=-1 returns 400, not a server error",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest#sec_negativePage_returns400NotServerError",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-27",
+      "category": "performance",
+      "subcategory": "sql-paging",
+      "title": "The listing query limits rows in SQL (database paging)",
+      "kind": "positive",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingPagesInTheDatabase",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story",
+      "rationale": "The story exists because findAll() returned the whole table."
+    },
+    {
+      "id": "TC-28",
+      "category": "performance",
+      "subcategory": "query-count",
+      "title": "A listing request runs at most 2 SQL statements (no N+1)",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingUsesAtMostTwoStatements",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-29",
+      "category": "performance",
+      "subcategory": "payload",
+      "title": "Default listing payload stays under 50 KB with 2,000 rows",
+      "kind": "positive",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_defaultListingPayloadIsBounded",
+      "expect_old": "FAIL",
+      "severity": "high",
+      "source": "story"
+    },
+    {
+      "id": "TC-30",
+      "category": "performance",
+      "subcategory": "latency",
+      "title": "p95 listing latency under 500 ms with 2,000 rows",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest#perf_listingLatencyWithinBudget",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "story"
+    },
+    {
+      "id": "TC-31",
+      "category": "reliability",
+      "subcategory": "edge-case",
+      "title": "Non-numeric page returns the standard ErrorResponse shape",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_nonNumericPage_returnsErrorResponseShape",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-32",
+      "category": "reliability",
+      "subcategory": "edge-case",
+      "title": "Blank department means no filter",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_blankDepartment_isTreatedAsNoFilter",
+      "expect_old": "ANY",
+      "severity": "low",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-33",
+      "category": "reliability",
+      "subcategory": "api-consistency",
+      "title": "Department filter is case-insensitive like /search",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_departmentFilter_ignoresCaseLikeSearch",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-34",
+      "category": "reliability",
+      "subcategory": "edge-case",
+      "title": "Invalid active value is rejected, not silently filtered",
+      "kind": "negative",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_invalidActiveValue_isRejected",
+      "expect_old": "ANY",
+      "severity": "low",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-35",
+      "category": "reliability",
+      "subcategory": "boundary",
+      "title": "A page beyond the last returns empty content, not an error",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_pageBeyondLastPage_returnsEmptyContentNotError",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    },
+    {
+      "id": "TC-36",
+      "category": "reliability",
+      "subcategory": "error-handling",
+      "title": "size=0 returns 400 with the ErrorResponse shape",
+      "kind": "boundary",
+      "covers": [],
+      "test_ref": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest#rel_sizeZero_returns400WithErrorResponse",
+      "expect_old": "ANY",
+      "severity": "medium",
+      "source": "checklist"
+    }
+  ],
+  "not_applicable": [
+    {
+      "item": "concurrency",
+      "reason": "The story changes a read-only GET listing; there is no shared mutable state or write path to race."
+    },
+    {
+      "item": "data-integrity",
+      "reason": "No write path changed (create/update/delete are untouched by the diff), so there is no persisted state to corrupt."
+    },
+    {
+      "item": "db-compat",
+      "reason": "The new filtering uses the portable JPA Specification API (no native SQL). Testcontainers 1.20.1 also cannot reach Docker Engine 29 here — the existing EmployeeRepositoryIntegrationTest errors the same way before and after the change."
+    }
+  ],
+  "expected_breaking_tests": []
+}

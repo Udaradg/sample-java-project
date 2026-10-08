@@ -2,8 +2,9 @@
 /**
  * Merge Arbiter — Workload Listing
  *
- * A change is ready for arbitration once all five upstream reports exist: acceptance-check,
- * edge-case review, behavior guard, QA and build.
+ * A change is ready for arbitration once acceptance-check, edge-case review and behavior guard
+ * exist AND stage 05's review gate lets it through (its test report says PROCEED_TO_AUDIT, or a human
+ * Rejected the rework request). The stage-05 report supplies both the QA and the build input.
  *
  * Usage:
  *   node scripts/list-merge-workload.js
@@ -21,7 +22,13 @@ function stateOf(change) {
   const verdict = fs.existsSync(verdictPathFor(change.id));
 
   let stage = 'not started';
-  if (missing.length) stage = `waiting on: ${missing.join(', ')}`;
+  if (missing.length) {
+    const verify = missing.filter((m) => !['qa', 'build'].includes(m));
+    const parts = [];
+    if (verify.length) parts.push(verify.join(', '));
+    if (missing.includes('qa')) parts.push(`stage 05 (${upstream.qa.gateState}: ${upstream.qa.reason})`);
+    stage = `waiting on: ${parts.join('; ')}`;
+  }
   else if (verdict) stage = 'verdict rendered';
   else if (arbitration) stage = 'arbitration written — render pending';
   else if (score) stage = 'score computed — arbitration pending';

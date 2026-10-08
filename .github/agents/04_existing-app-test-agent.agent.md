@@ -50,6 +50,10 @@ method-signature diff as an aid — treat it as a starting point, not the verdic
    review probes past and behavior-guard checks in-scope against.
 5. **The story's `Out of Scope` list** — edge-case review's signal for what gap is expected, not a
    finding.
+6. **In a rework round, the stage-05 developer hand-off** (`docs/agent_output/05-test-gate/rework_<id>.md`,
+   referenced from the dev report's *Rework round* row). Its issues and suggestions extend the
+   yardstick: for behavior guard, a change that traces to one of them is in scope — name the `ISS`
+   or gap id it answers; for edge-case review, re-check every gap the hand-off asked to fix.
 
 All read-only.
 

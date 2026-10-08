@@ -60,7 +60,7 @@ function render(score, arbitration) {
   out.push('| Check | Verdict | Points |', '|---|---|---|');
   out.push(`| Edge-case review | ${score.breakdown.edgecase.verdict} | ${score.breakdown.edgecase.points} / ${score.breakdown.edgecase.max} |`);
   out.push(`| Behavior guard | ${score.breakdown.behavior.verdict} | ${score.breakdown.behavior.points} / ${score.breakdown.behavior.max} |`);
-  out.push(`| QA gate | ${score.breakdown.qa.verdict} | ${score.breakdown.qa.points} / ${score.breakdown.qa.max} |`);
+  out.push(`| Story test gate (05) | ${score.breakdown.qa.verdict} | ${score.breakdown.qa.points} / ${score.breakdown.qa.max} |`);
   out.push(`| **Total** | | **${score.score} / 100** |`);
   out.push('');
   out.push('| Hard gate | Result |', '|---|---|');
@@ -73,8 +73,8 @@ function render(score, arbitration) {
   out.push(`| Acceptance-check | ${score.upstream.acceptance.verdict} | [${score.upstream.acceptance.file}](${relLink(score.upstream.acceptance.file)}) |`);
   out.push(`| Edge-case review | ${score.upstream.edgecase.verdict} | [${score.upstream.edgecase.file}](${relLink(score.upstream.edgecase.file)}) |`);
   out.push(`| Behavior guard | ${score.upstream.behavior.verdict} | [${score.upstream.behavior.file}](${relLink(score.upstream.behavior.file)}) |`);
-  out.push(`| QA gate | ${score.upstream.qa.verdict} | [${score.upstream.qa.file}](${relLink(score.upstream.qa.file)}) |`);
-  out.push(`| Build gate | ${score.upstream.build.verdict} | [${score.upstream.build.file}](${relLink(score.upstream.build.file)}) |`);
+  out.push(`| Story test gate (05) | ${score.upstream.qa.verdict} | [${score.upstream.qa.file}](${relLink(score.upstream.qa.file)}) |`);
+  out.push(`| Build (05, baseline-relative) | ${score.upstream.build.verdict} | [${score.upstream.build.file}](${relLink(score.upstream.build.file)}) |`);
   out.push('');
 
   out.push('## 3. Narrative', '', arbitration.narrative.trim(), '');

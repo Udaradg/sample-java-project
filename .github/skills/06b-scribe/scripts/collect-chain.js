@@ -3,8 +3,9 @@
  * Scribe — Chain of Custody Collector
  *
  * Gathers links and headline facts from every stage of the pipeline for one story — the story
- * itself, its implementation plan, the development report, all three Step 1 checks, the QA + build
- * gates, and the merge arbiter's verdict — into one briefing. Facts only; the Scribe's own writing
+ * itself, its implementation plan, the development report, all three Step 1 checks, the stage-05
+ * story test report (and its human-reviewed rework request, if any), and the merge arbiter's
+ * verdict — into one briefing. Facts only; the Scribe's own writing
  * (the PR content and the audit trail prose) is the agent's job, done after reading this.
  *
  * Usage:
@@ -61,8 +62,9 @@ function renderBriefing(id, chain, jsonSummary) {
     ['Acceptance-check', jsonSummary.acceptance],
     ['Edge-case review', jsonSummary.edgecase],
     ['Behavior guard', jsonSummary.behavior],
-    ['QA gate', jsonSummary.qa],
-    ['Build gate', jsonSummary.build],
+    ['Story test gate (05)', jsonSummary.qa],
+    ['Build (05, baseline-relative)', jsonSummary.build],
+    ['Rework request (05, human-reviewed)', jsonSummary.rework],
     ['Merge verdict', jsonSummary.verdict],
   ];
   out.push('| Stage | Status/Verdict | File |');
@@ -114,8 +116,9 @@ function collectForChange(change) {
     acceptance: summarize(chain.acceptance, 'Verdict'),
     edgecase: summarize(chain.edgecase, 'Verdict'),
     behavior: summarize(chain.behavior, 'Verdict'),
-    qa: summarize(chain.qa),
-    build: summarize(chain.build),
+    qa: summarize(chain.testReport, 'Test Gate'),
+    build: summarize(chain.testReport, 'Build'),
+    rework: summarize(chain.rework),
     verdict: summarize(chain.verdict, 'Decision'),
     devDiffFile: chain.devDiff ? chain.devDiff.file : null,
   };

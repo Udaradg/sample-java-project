@@ -1,0 +1,11 @@
+{
+  "name": "05d-security-tester",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 05 security: rule-based static scan of the lines a change adds, plus pre-existing posture notes. Executed security tests are authored per reference.md. Zero dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "scan": "node scripts/scan-security.js --all"
+  },
+  "dependencies": {}
+}

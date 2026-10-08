@@ -1,0 +1,171 @@
+{
+  "$comment": "Static security rules for stage 05. 'diff' rules run on lines the change ADDED (they are the change's own findings and are scored). 'posture' rules run on HEAD versions of configuration files (they describe the application before the change and are reported as information only). Patterns are JavaScript regular expressions, case-insensitive. Edit rules here, never in scan-security.js.",
+  "diff_rules": [
+    {
+      "id": "SEC-SECRET",
+      "title": "Hard-coded secret",
+      "severity": "high",
+      "files": "\\.(java|ya?ml|properties|xml|json)$",
+      "pattern": "(password|passwd|secret|api[_-]?key|access[_-]?key|token)\\s*[:=]\\s*\"[^\"$\\{][^\"]{3,}\"|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}",
+      "exclude": "src/test/",
+      "message": "A credential-like literal was added. Secrets belong in environment variables or a secret store.",
+      "fix": "Read the value from configuration (${ENV_VAR}) and keep it out of source control."
+    },
+    {
+      "id": "SEC-SQL-CONCAT",
+      "title": "Query built by string concatenation",
+      "severity": "high",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "(createQuery|createNativeQuery|jdbcTemplate\\.\\w+|executeQuery|prepareStatement)\\s*\\([^;]*\"\\s*\\+\\s*\\w|\"\\s*(select|update|delete|insert)\\b[^\"]*\"\\s*\\+",
+      "message": "SQL/JPQL text is assembled from variables. Concatenated input enables injection.",
+      "fix": "Use bound parameters (:name / ?) or the Criteria/Specification API."
+    },
+    {
+      "id": "SEC-ORDER-BY-INPUT",
+      "title": "User-controlled sort property",
+      "severity": "low",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "Sort\\.by\\([^)]*\\b(sort|order|field|property)\\w*\\b",
+      "message": "A sort property appears to come from request input. Unvalidated sort fields can reach ORDER BY.",
+      "fix": "Check the property against an explicit allow-list before building the Sort (and test it with an unknown field)."
+    },
+    {
+      "id": "SEC-PERMIT-ALL",
+      "title": "Access rule opened",
+      "severity": "high",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "\\.permitAll\\(\\)|\\.anonymous\\(\\)|web\\.ignoring\\(\\)",
+      "message": "The change adds an access rule that allows unauthenticated requests.",
+      "fix": "Confirm the story requires public access; otherwise require authentication."
+    },
+    {
+      "id": "SEC-CSRF-DISABLED",
+      "title": "CSRF protection disabled",
+      "severity": "medium",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "csrf\\s*\\(\\s*\\w+\\s*->\\s*\\w+\\.disable\\(\\)\\s*\\)|csrf\\(\\)\\.disable\\(\\)",
+      "message": "The change disables CSRF protection.",
+      "fix": "Keep CSRF enabled unless the API is strictly stateless and token-authenticated."
+    },
+    {
+      "id": "SEC-CORS-WILDCARD",
+      "title": "Wildcard CORS",
+      "severity": "medium",
+      "files": "\\.(java|ya?ml|properties)$",
+      "pattern": "@CrossOrigin\\s*(\\(\\s*\\)|\\([^)]*\"\\*\")|allowedOrigins\\s*\\(\\s*\"\\*\"|allowed-origins\\s*[:=]\\s*\"?\\*",
+      "message": "Cross-origin requests are allowed from any origin.",
+      "fix": "List the allowed origins explicitly."
+    },
+    {
+      "id": "SEC-LOG-PII",
+      "title": "Sensitive data written to logs",
+      "severity": "medium",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "\\b(log|logger|LOG|LOGGER)\\.(trace|debug|info|warn|error)\\([^;]*\\b(password|email|salary|token|ssn|creditcard|secret)\\b",
+      "message": "A log statement includes a field that looks personal or secret.",
+      "fix": "Log identifiers, not personal data; mask the value if it must appear."
+    },
+    {
+      "id": "SEC-STACKTRACE",
+      "title": "Stack trace printed",
+      "severity": "low",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "\\.printStackTrace\\(\\)",
+      "message": "printStackTrace writes internals to stdout and bypasses logging controls.",
+      "fix": "Log through the application logger at the right level."
+    },
+    {
+      "id": "SEC-ERROR-ECHO",
+      "title": "Exception message returned to the client",
+      "severity": "low",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "(ex|e|exception)\\.getMessage\\(\\)",
+      "message": "An exception message is passed through to a response. It can echo request input or leak internals.",
+      "fix": "Return a fixed, user-safe message; keep the exception detail in the logs. Make sure a test asserts no internals leak."
+    },
+    {
+      "id": "SEC-WEAK-RANDOM",
+      "title": "Non-cryptographic randomness",
+      "severity": "low",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "new\\s+Random\\s*\\(|Math\\.random\\s*\\(",
+      "message": "java.util.Random / Math.random are predictable.",
+      "fix": "Use SecureRandom for anything security-relevant (tokens, ids, passwords)."
+    },
+    {
+      "id": "SEC-DESERIALIZATION",
+      "title": "Unsafe deserialization",
+      "severity": "high",
+      "files": "src/main/java/.+\\.java$",
+      "pattern": "new\\s+ObjectInputStream\\s*\\(|enableDefaultTyping\\s*\\(|activateDefaultTyping\\s*\\(",
+      "message": "Polymorphic or native Java deserialization of untrusted data enables remote code execution.",
+      "fix": "Deserialize into explicit DTO types only."
+    },
+    {
+      "id": "SEC-ACTUATOR-EXPOSE",
+      "title": "Actuator endpoints exposed",
+      "severity": "medium",
+      "files": "src/main/resources/.+\\.(ya?ml|properties)$",
+      "pattern": "include\\s*[:=]\\s*\"?\\*|show-details\\s*[:=]\\s*always|exposure\\.include\\s*=\\s*\\*",
+      "message": "The change exposes more management information.",
+      "fix": "Expose only health/info publicly; protect everything else."
+    },
+    {
+      "id": "SEC-H2-CONSOLE",
+      "title": "H2 console enabled",
+      "severity": "medium",
+      "files": "src/main/resources/.+\\.(ya?ml|properties)$",
+      "pattern": "h2\\.console\\.enabled\\s*=\\s*true|/h2-console",
+      "message": "The change turns on the H2 web console.",
+      "fix": "Keep the H2 console off outside local development."
+    }
+  ],
+  "posture_rules": [
+    {
+      "id": "POSTURE-H2-CONSOLE",
+      "title": "H2 web console enabled",
+      "severity": "medium",
+      "files": "src/main/resources/application\\.(ya?ml|properties)$",
+      "pattern": "h2:\\s*\\n\\s*console:\\s*\\n\\s*enabled:\\s*true|spring\\.h2\\.console\\.enabled\\s*=\\s*true",
+      "message": "The H2 web console is enabled in the main application configuration."
+    },
+    {
+      "id": "POSTURE-PERMIT-ANY",
+      "title": "Catch-all permitAll rule",
+      "severity": "medium",
+      "files": "src/main/java/.+Security\\w*\\.java$",
+      "pattern": "anyRequest\\(\\)\\.permitAll\\(\\)",
+      "message": "Any path not matched earlier (for example /h2-console or extra actuator endpoints) is public."
+    },
+    {
+      "id": "POSTURE-ACTUATOR",
+      "title": "Extra actuator endpoints / full health details exposed",
+      "severity": "low",
+      "files": "src/main/resources/application\\.(ya?ml|properties)$",
+      "pattern": "include:\\s*[^\\n]*metrics|show-details:\\s*always",
+      "message": "Metrics and/or full health details are exposed over HTTP."
+    },
+    {
+      "id": "POSTURE-CSRF",
+      "title": "CSRF disabled",
+      "severity": "low",
+      "files": "src/main/java/.+Security\\w*\\.java$",
+      "pattern": "csrf\\s*\\(\\s*\\w+\\s*->\\s*\\w+\\.disable\\(\\)\\s*\\)",
+      "message": "CSRF protection is disabled for the whole application (acceptable only for a stateless API)."
+    },
+    {
+      "id": "POSTURE-DEFAULT-CREDENTIALS",
+      "title": "Built-in demo credentials",
+      "severity": "low",
+      "files": "src/main/java/.+Security\\w*\\.java$",
+      "pattern": "\\.password\\(\\s*passwordEncoder\\.encode\\(\\s*\"[^\"]+\"\\s*\\)\\s*\\)",
+      "message": "An in-memory user with a hard-coded password is defined."
+    }
+  ],
+  "dependency_rule": {
+    "id": "SEC-DEP-NEW",
+    "title": "New third-party dependency",
+    "severity": "info",
+    "message": "The change adds a dependency. Check it for known vulnerabilities (e.g. OWASP dependency-check) before shipping."
+  }
+}

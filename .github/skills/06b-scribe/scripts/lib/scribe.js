@@ -93,8 +93,10 @@ function chainOfCustodyFor(id) {
     acceptance: fileIfExists(path.join(PATHS.VERIFY_DIR, `acceptance_${id}.md`)),
     edgecase: fileIfExists(path.join(PATHS.VERIFY_DIR, `edgecase_${id}.md`)),
     behavior: fileIfExists(path.join(PATHS.VERIFY_DIR, `behavior_${id}.md`)),
-    qa: fileIfExists(path.join(PATHS.QA_DIR, `qa_${id}.md`)),
-    build: fileIfExists(path.join(PATHS.BUILD_DIR, `build_${id}.md`)),
+    // Stage 05 writes one report (test gate + baseline-relative build) and, when it recommended
+    // rework, the human-reviewed rework request.
+    testReport: fileIfExists(path.join(PATHS.QA_DIR, `test-report_${id}.md`)),
+    rework: fileIfExists(path.join(PATHS.QA_DIR, `rework_${id}.md`)),
     verdict: fileIfExists(path.join(PATHS.SHIP_DIR, `verdict_${id}.md`)),
   };
 }

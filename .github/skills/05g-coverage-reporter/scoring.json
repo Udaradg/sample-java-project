@@ -1,0 +1,66 @@
+{
+  "$comment": "Stage-05 scoring and hand-off policy — externalized and auditable. Edit weights, thresholds and rules here, never in the scripts. See reference.md for the formulas.",
+  "rework_threshold": 75,
+  "max_rework_rounds": 3,
+  "handoff": {
+    "$comment": "When rework is needed, stage 05 assigns the story to 03_developer itself — no human approval. After max_rework_rounds the hand-off is Escalated and the automatic loop stops until a human decides.",
+    "auto_assign_to_developer": true
+  },
+  "triage": {
+    "$comment": "Runs before any story test is written. If one of these issues already exists in the developed code, stage 05 writes NO new test cases and hands the story straight back to 03_developer.",
+    "stop_before_writing_tests_when": {
+      "build_broken": true,
+      "existing_tests_newly_fail": true,
+      "acceptance_not_satisfied": true,
+      "behavior_changed": true,
+      "edge_case_gaps": false
+    }
+  },
+  "weights": {
+    "story_acceptance": 50,
+    "regression_build": 15,
+    "security": 15,
+    "performance": 10,
+    "reliability": 5,
+    "changed_code_coverage": 5
+  },
+  "case_credit": {
+    "VERIFIED": 1.0,
+    "WEAK": 0.5,
+    "FAILED": 0,
+    "SKIPPED": 0,
+    "NOT_RUN": 0
+  },
+  "regression_build": {
+    "per_unexpected_regression": 25,
+    "per_stale_test": 10,
+    "per_removed_test": 10,
+    "score_when_build_broken": 0
+  },
+  "security": {
+    "static_penalty": { "critical": 50, "high": 25, "medium": 10, "low": 3, "info": 0 },
+    "mix": { "tests": 0.7, "static": 0.3 }
+  },
+  "performance": {
+    "regression_tolerance_percent": 20,
+    "per_metric_regression": 25,
+    "mix": { "tests": 0.7, "metrics": 0.3 }
+  },
+  "changed_code_coverage": {
+    "target_percent": 80
+  },
+  "hard_rules": {
+    "any_acceptance_criterion_failed": true,
+    "build_broken": true,
+    "new_critical_or_high_security_finding": true,
+    "critical_test_case_failed": true,
+    "$failed_test_case_min_severity": "Any FAILED story test case at or above this severity is an issue in the developed code and goes back to 03_developer, whatever the overall score. Use \"critical\" to keep only critical failures, or null to rely on the threshold.",
+    "failed_test_case_min_severity": "medium"
+  },
+  "bands": [
+    { "min": 90, "label": "Excellent", "emoji": "🟢", "color": "#1a7f37" },
+    { "min": 75, "label": "Good", "emoji": "🟡", "color": "#9a6700" },
+    { "min": 50, "label": "Needs work", "emoji": "🟠", "color": "#d1600a" },
+    { "min": 0, "label": "Poor", "emoji": "🔴", "color": "#cf222e" }
+  ]
+}

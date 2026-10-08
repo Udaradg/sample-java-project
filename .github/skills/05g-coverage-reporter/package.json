@@ -1,0 +1,12 @@
+{
+  "name": "05g-coverage-reporter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 05 steps 5-7: deterministic scoring (JIRA story completion %, category scores, overall %), SVG charts, the human-friendly test report and the human-in-the-loop rework request. Zero dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "score": "node scripts/compute-coverage.js --all",
+    "render": "node scripts/render-report.js --all"
+  },
+  "dependencies": {}
+}

@@ -36,7 +36,39 @@ without consequence, with the deterministic outcome decided by a script rather t
 ## Default behaviour
 
 With no argument, process every plan whose `Status` is `Approved` and that has no development
-report yet. Narrow to one story only when named.
+report yet, plus every story that stage 05 has **handed back to you** (`rework_<id>.md` Status
+`Assigned` — see Rework mode). Narrow to one story only when named.
+
+## Rework mode (automatic hand-off from stage 05 — no human approval)
+
+When `05_additional-test-execution` finds issues in the developed code it writes a **developer
+hand-off** — `docs/agent_output/05-test-gate/rework_<id>.md` (and `handoff.json` beside its working
+data) — and assigns it to you automatically (`Status: Assigned`). `list-workload.js` shows the story
+as `REWORK rN`. The hand-off brings together everything the earlier agents concluded:
+
+- **Issues to fix** (`ISS-01`, …) — where each was found, the evidence, the failing test, the related
+  AC or 04 gap, and a suggested fix.
+- **The 02_story-analyst plan** — approach, affected files, the planned change per acceptance
+  criterion, risks. This is your scope.
+- **The 04_existing-app-test-agent analysis** — acceptance-check, edge-case review (with how stage 05
+  settled each gap by execution) and behavior guard.
+- **Stage-05 suggestions** — prioritized fix suggestions; guidance, not scope.
+
+1. Read the hand-off in full, then the plan and the story it points to.
+2. `node scripts/create-worktree.js --story <ID> --rework` — refuses unless the hand-off's `Status` is
+   exactly `Assigned` and it was raised against the current diff. The worktree starts with the
+   current diff already applied and the script lists the issues; your fixes go on top.
+3. Fix every issue inside that worktree, consistent with the plan's approach and the suggestions.
+   Updating an existing test the hand-off marks **stale** (it asserts the contract the story
+   intentionally changed) is part of the fix; changing any other test to make it pass is not.
+   **Do not write new unit tests** — stage 05 re-runs its own locked tests against your fix.
+4. `node scripts/finalize-change.js --story <ID>`, then update `dev-notes.json` — add
+   `reworkItemsAddressed` with one entry per `ISS` id (addressed or not, and how) — and run
+   `render-dev-report.js`. The new diff gets a new fingerprint, which retires the hand-off; 04 and 05
+   then re-run for the story.
+
+If an issue cannot be fixed without going beyond the approved plan, do not widen the scope: mark it
+`addressed: false` with the reason, and say so in your output — a human revises the plan.
 
 ## Approach
 
@@ -74,6 +106,8 @@ report yet. Narrow to one story only when named.
   don't freelance around it.
 - DO NOT invent an acceptance-criteria mapping in `dev-notes.json` that the diff doesn't actually
   satisfy.
+- DO NOT start a rework unless the stage-05 hand-off's `Status` is exactly `Assigned`, and never
+  edit the hand-off — it belongs to stage 05.
 - DO NOT print the full diff, entire source files, or the whole report into chat — link to them.
 - No `npm install` is needed for this skill.
 
@@ -81,5 +115,6 @@ report yet. Narrow to one story only when named.
 
 `Implemented N of N approved plan(s)`, then per story: Status (`Compiled`/`Compile Failed`/
 `Refused`), a one-line summary of what changed, acceptance criteria addressed vs. total, and a link
-to `docs/agent_output/03-development/dev_<id>.md`. Name any plan skipped because it wasn't
-`Approved`, with its actual `Status`.
+to `docs/agent_output/03-development/dev_<id>.md`. For a rework, name the round and which items of
+`rework_<id>.md` the new diff addresses. Name any plan skipped because it wasn't `Approved`, with its
+actual `Status`.

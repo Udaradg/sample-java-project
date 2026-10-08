@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-label="Test results by area">
+<rect x="0.5" y="0.5" width="759" height="249" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">Test results by area</text>
+<text x="20" y="49" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">one bar segment per test case outcome (old code vs new code)</text>
+<text x="20" y="86" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Functional</text>
+<rect x="230" y="73" width="420" height="18" rx="4" fill="#eaeef2"/>
+<rect x="230.0" y="73" width="420.0" height="18" fill="#1a7f37"/>
+<text x="440.0" y="86" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff">17</text>
+<text x="740" y="86" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">17 tests</text>
+<text x="20" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Security</text>
+<rect x="230" y="107" width="420" height="18" rx="4" fill="#eaeef2"/>
+<rect x="230.0" y="107" width="222.4" height="18" fill="#1a7f37"/>
+<text x="341.2" y="120" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff">9</text>
+<text x="740" y="120" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">9 tests</text>
+<text x="20" y="154" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Performance</text>
+<rect x="230" y="141" width="420" height="18" rx="4" fill="#eaeef2"/>
+<rect x="230.0" y="141" width="98.8" height="18" fill="#1a7f37"/>
+<text x="279.4" y="154" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff">4</text>
+<text x="740" y="154" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">4 tests</text>
+<text x="20" y="188" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Reliability &amp; compatibility</text>
+<rect x="230" y="175" width="420" height="18" rx="4" fill="#eaeef2"/>
+<rect x="230.0" y="175" width="148.2" height="18" fill="#1a7f37"/>
+<text x="304.1" y="188" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff">6</text>
+<text x="740" y="188" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">6 tests</text>
+<rect x="20" y="218" width="12" height="12" rx="2" fill="#1a7f37"/>
+<text x="38" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">verified</text>
+<rect x="106" y="218" width="12" height="12" rx="2" fill="#d4a72c"/>
+<text x="124" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">weak</text>
+<rect x="164" y="218" width="12" height="12" rx="2" fill="#cf222e"/>
+<text x="182" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">failed</text>
+<rect x="236" y="218" width="12" height="12" rx="2" fill="#8c959f"/>
+<text x="254" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">skipped</text>
+<rect x="315" y="218" width="12" height="12" rx="2" fill="#6e7781"/>
+<text x="333" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">not run</text>
+</svg>

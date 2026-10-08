@@ -1,0 +1,350 @@
+{
+  "generatedAt": "2026-10-08T17:09:27.170Z",
+  "mode": "triage",
+  "story_id": "JIRA-001",
+  "fingerprint": "b9d25dd663ea",
+  "environment": {
+    "node": "v24.15.0",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18 LTS",
+    "maven": "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+    "docker": "server 29.1.3",
+    "dockerAvailable": true,
+    "platform": "win32 x64"
+  },
+  "runs": {
+    "baseline": {
+      "command": "mvn -q test -Dmaven.test.failure.ignore=true",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 49865,
+      "mainCompileError": false,
+      "testCompileError": false,
+      "reportFiles": 4,
+      "output": "…(truncated)…\ns\\USER\\AppData\\Local\\Microsoft\\WindowsApps, C:\\Users\\USER\\AppData\\Local\\Programs\\Microsoft VS Code\\bin, C:\\Users\\USER\\AppData\\Roaming\\npm, C:\\Users\\USER\\.dotnet\\tools, C:\\xampp\\php, C:\\Users\\USER\\composer, C:\\Users\\USER\\AppData\\Roaming\\Composer\\vendor\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin, C:\\Users\\USER\\Flutter\\flutter\\bin, C:\\Users\\USER\\AppData\\Local\\nvm, C:\\nvm4w\\nodejs, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity IDE\\bin, C:\\Users\\USER\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Ngrok.Ngrok_Microsoft.Winget.Source_8wekyb3d8bbwe, C:\\Users\\USER\\AppData\\Local\\Programs\\Kiro\\bin, C:\\Tools\\apache-maven-3.9.16\\bin, C:\\Tools\\java-switch, C:\\Program Files\\Git\\usr\\bin\\vendor_perl, C:\\Program Files\\Git\\usr\\bin\\core_perl])\r\n2026-10-08T22:40:15.426+05:30 ERROR 11796 --- [spring-boot-migration-demo] [           main] o.t.d.DockerClientProviderStrategy       : Could not find a valid Docker environment. Please check configuration. Attempted configurations were:\n\tNpipeSocketClientProviderStrategy: failed with exception BadRequestException (Status 400: {\"ID\":\"\",\"Containers\":0,\"ContainersRunning\":0,\"ContainersPaused\":0,\"ContainersStopped\":0,\"Images\":0,\"Driver\":\"\",\"DriverStatus\":null,\"Plugins\":{\"Volume\":null,\"Network\":null,\"Authorization\":null,\"Log\":null},\"MemoryLimit\":false,\"SwapLimit\":false,\"CpuCfsPeriod\":false,\"CpuCfsQuota\":false,\"CPUShares\":false,\"CPUSet\":false,\"PidsLimit\":false,\"IPv4Forwarding\":false,\"Debug\":false,\"NFd\":0,\"OomKillDisable\":false,\"NGoroutines\":0,\"SystemTime\":\"\",\"LoggingDriver\":\"\",\"CgroupDriver\":\"\",\"NEventsListener\":0,\"KernelVersion\":\"\",\"OperatingSystem\":\"\",\"OSVersion\":\"\",\"OSType\":\"\",\"Architecture\":\"\",\"IndexServerAddress\":\"\",\"RegistryConfig\":null,\"NCPU\":0,\"MemTotal\":0,\"GenericResources\":null,\"DockerRootDir\":\"\",\"HttpProxy\":\"\",\"HttpsProxy\":\"\",\"NoProxy\":\"\",\"Name\":\"\",\"Labels\":[\"com.docker.desktop.address=npipe://\\\\\\\\.\\\\pipe\\\\docker_cli\"],\"ExperimentalBuild\":false,\"ServerVersion\":\"\",\"Runtimes\":null,\"DefaultRuntime\":\"\",\"Swarm\":{\"NodeID\":\"\",\"NodeAddr\":\"\",\"LocalNodeState\":\"\",\"ControlAvailable\":false,\"Error\":\"\",\"RemoteManagers\":null},\"LiveRestoreEnabled\":false,\"Isolation\":\"\",\"InitBinary\":\"\",\"ContainerdCommit\":{\"ID\":\"\"},\"RuncCommit\":{\"ID\":\"\"},\"InitCommit\":{\"ID\":\"\"},\"SecurityOptions\":null,\"CDISpecDirs\":null,\"Warnings\":null})As no valid configuration was found, execution cannot continue.\nSee https://java.testcontainers.org/on_failure.html for more details.\r\n2026-10-08T22:40:15.442+05:30  INFO 11796 --- [spring-boot-migration-demo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest]: EmployeeRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.\r\n2026-10-08T22:40:15.590+05:30  INFO 11796 --- [spring-boot-migration-demo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.migrationdemo.MigrationDemoApplication for test class com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 2.102 s <<< FAILURE! -- in com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest -- Time elapsed: 2.102 s <<< ERROR!\r\njava.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.lambda$getFirstValidStrategy$7(DockerClientProviderStrategy.java:277)\r\n\tat java.base/java.util.Optional.orElseThrow(Optional.java:403)\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.getFirstValidStrategy(DockerClientProviderStrategy.java:268)\r\n\tat org.testcontainers.DockerClientFactory.getOrInitializeStrategy(DockerClientFactory.java:152)\r\n\tat org.testcontainers.DockerClientFactory.client(DockerClientFactory.java:194)\r\n\tat org.testcontainers.DockerClientFactory$1.getDockerClient(DockerClientFactory.java:106)\r\n\tat com.github.dockerjava.api.DockerClientDelegate.authConfig(DockerClientDelegate.java:109)\r\n\tat org.testcontainers.containers.GenericContainer.start(GenericContainer.java:329)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.start(TestcontainersExtension.java:276)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.access$200(TestcontainersExtension.java:263)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$null$4(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$startContainers$5(TestcontainersExtension.java:83)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.startContainers(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.beforeAll(TestcontainersExtension.java:57)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\r\n[ERROR] Failures: \r\n[ERROR]   EmployeeControllerTest.testActuatorHealth_Public:145 Status expected:<200> but was:<404>\r\n[ERROR]   EmployeeControllerTest.testActuatorInfo_Public:151 Status expected:<200> but was:<404>\r\n[ERROR] Errors: \r\n[ERROR]   EmployeeRepositoryIntegrationTest � IllegalState Could not find a valid Docker environment. Please see logs and check configuration\r\n[ERROR] Tests run: 15, Failures: 2, Errors: 1, Skipped: 0\r\n[ERROR] There are test failures.\n\nSee C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec\\JIRA-001-base\\target\\surefire-reports for the individual test results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\r\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\r\n",
+      "testsRecorded": 15,
+      "results": {
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 1.433
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.069
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.613
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.254
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.574
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.058
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.113
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.05
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.176
+        },
+        "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>": {
+          "status": "ERROR",
+          "message": "Could not find a valid Docker environment. Please see logs and check configuration",
+          "time": 2.102
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.071
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.002
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.761
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.015
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.013
+        }
+      }
+    },
+    "green": {
+      "command": "mvn -q verify -Dmaven.test.failure.ignore=true",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 53552,
+      "mainCompileError": false,
+      "testCompileError": false,
+      "reportFiles": 4,
+      "output": "…(truncated)…\ners\\USER\\AppData\\Local\\Microsoft\\WindowsApps, C:\\Users\\USER\\AppData\\Local\\Programs\\Microsoft VS Code\\bin, C:\\Users\\USER\\AppData\\Roaming\\npm, C:\\Users\\USER\\.dotnet\\tools, C:\\xampp\\php, C:\\Users\\USER\\composer, C:\\Users\\USER\\AppData\\Roaming\\Composer\\vendor\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity\\bin, C:\\Users\\USER\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin, C:\\Users\\USER\\Flutter\\flutter\\bin, C:\\Users\\USER\\AppData\\Local\\nvm, C:\\nvm4w\\nodejs, C:\\Users\\USER\\AppData\\Local\\Programs\\Antigravity IDE\\bin, C:\\Users\\USER\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Ngrok.Ngrok_Microsoft.Winget.Source_8wekyb3d8bbwe, C:\\Users\\USER\\AppData\\Local\\Programs\\Kiro\\bin, C:\\Tools\\apache-maven-3.9.16\\bin, C:\\Tools\\java-switch, C:\\Program Files\\Git\\usr\\bin\\vendor_perl, C:\\Program Files\\Git\\usr\\bin\\core_perl])\r\n2026-10-08T22:41:14.919+05:30 ERROR 1872 --- [spring-boot-migration-demo] [           main] o.t.d.DockerClientProviderStrategy       : Could not find a valid Docker environment. Please check configuration. Attempted configurations were:\n\tNpipeSocketClientProviderStrategy: failed with exception BadRequestException (Status 400: {\"ID\":\"\",\"Containers\":0,\"ContainersRunning\":0,\"ContainersPaused\":0,\"ContainersStopped\":0,\"Images\":0,\"Driver\":\"\",\"DriverStatus\":null,\"Plugins\":{\"Volume\":null,\"Network\":null,\"Authorization\":null,\"Log\":null},\"MemoryLimit\":false,\"SwapLimit\":false,\"CpuCfsPeriod\":false,\"CpuCfsQuota\":false,\"CPUShares\":false,\"CPUSet\":false,\"PidsLimit\":false,\"IPv4Forwarding\":false,\"Debug\":false,\"NFd\":0,\"OomKillDisable\":false,\"NGoroutines\":0,\"SystemTime\":\"\",\"LoggingDriver\":\"\",\"CgroupDriver\":\"\",\"NEventsListener\":0,\"KernelVersion\":\"\",\"OperatingSystem\":\"\",\"OSVersion\":\"\",\"OSType\":\"\",\"Architecture\":\"\",\"IndexServerAddress\":\"\",\"RegistryConfig\":null,\"NCPU\":0,\"MemTotal\":0,\"GenericResources\":null,\"DockerRootDir\":\"\",\"HttpProxy\":\"\",\"HttpsProxy\":\"\",\"NoProxy\":\"\",\"Name\":\"\",\"Labels\":[\"com.docker.desktop.address=npipe://\\\\\\\\.\\\\pipe\\\\docker_cli\"],\"ExperimentalBuild\":false,\"ServerVersion\":\"\",\"Runtimes\":null,\"DefaultRuntime\":\"\",\"Swarm\":{\"NodeID\":\"\",\"NodeAddr\":\"\",\"LocalNodeState\":\"\",\"ControlAvailable\":false,\"Error\":\"\",\"RemoteManagers\":null},\"LiveRestoreEnabled\":false,\"Isolation\":\"\",\"InitBinary\":\"\",\"ContainerdCommit\":{\"ID\":\"\"},\"RuncCommit\":{\"ID\":\"\"},\"InitCommit\":{\"ID\":\"\"},\"SecurityOptions\":null,\"CDISpecDirs\":null,\"Warnings\":null})As no valid configuration was found, execution cannot continue.\nSee https://java.testcontainers.org/on_failure.html for more details.\r\n2026-10-08T22:41:14.932+05:30  INFO 1872 --- [spring-boot-migration-demo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest]: EmployeeRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.\r\n2026-10-08T22:41:15.111+05:30  INFO 1872 --- [spring-boot-migration-demo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.migrationdemo.MigrationDemoApplication for test class com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 2.346 s <<< FAILURE! -- in com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest\r\n[ERROR] com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest -- Time elapsed: 2.346 s <<< ERROR!\r\njava.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.lambda$getFirstValidStrategy$7(DockerClientProviderStrategy.java:277)\r\n\tat java.base/java.util.Optional.orElseThrow(Optional.java:403)\r\n\tat org.testcontainers.dockerclient.DockerClientProviderStrategy.getFirstValidStrategy(DockerClientProviderStrategy.java:268)\r\n\tat org.testcontainers.DockerClientFactory.getOrInitializeStrategy(DockerClientFactory.java:152)\r\n\tat org.testcontainers.DockerClientFactory.client(DockerClientFactory.java:194)\r\n\tat org.testcontainers.DockerClientFactory$1.getDockerClient(DockerClientFactory.java:106)\r\n\tat com.github.dockerjava.api.DockerClientDelegate.authConfig(DockerClientDelegate.java:109)\r\n\tat org.testcontainers.containers.GenericContainer.start(GenericContainer.java:329)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.start(TestcontainersExtension.java:276)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension$StoreAdapter.access$200(TestcontainersExtension.java:263)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$null$4(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.lambda$startContainers$5(TestcontainersExtension.java:83)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.startContainers(TestcontainersExtension.java:83)\r\n\tat org.testcontainers.junit.jupiter.TestcontainersExtension.beforeAll(TestcontainersExtension.java:57)\r\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\r\n\r\n[ERROR] Failures: \r\n[ERROR]   EmployeeControllerTest.testActuatorHealth_Public:154 Status expected:<200> but was:<404>\r\n[ERROR]   EmployeeControllerTest.testActuatorInfo_Public:160 Status expected:<200> but was:<404>\r\n[ERROR] Errors: \r\n[ERROR]   EmployeeRepositoryIntegrationTest � IllegalState Could not find a valid Docker environment. Please see logs and check configuration\r\n[ERROR] Tests run: 15, Failures: 2, Errors: 1, Skipped: 0\r\n[ERROR] There are test failures.\n\nSee C:\\Users\\USER\\AppData\\Local\\Temp\\pipeline-test-exec\\JIRA-001-green\\target\\surefire-reports for the individual test results.\nSee dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\r\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\r\n",
+      "testsRecorded": 15,
+      "results": {
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 1.113
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.098
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.539
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.119
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.463
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.033
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.027
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public": {
+          "status": "FAIL",
+          "message": "Status expected:<200> but was:<404>",
+          "time": 0.036
+        },
+        "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.116
+        },
+        "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>": {
+          "status": "ERROR",
+          "message": "Could not find a valid Docker environment. Please see logs and check configuration",
+          "time": 2.346
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.156
+        },
+        "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.005
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.914
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.008
+        },
+        "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound": {
+          "status": "PASS",
+          "message": null,
+          "time": 0.011
+        }
+      },
+      "ok": true,
+      "stage": "complete"
+    }
+  },
+  "existing": {
+    "comparable": true,
+    "counts": {
+      "pre-existing-failure": 3,
+      "still-passing": 12
+    },
+    "rows": [
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorHealth_Public",
+        "before": "FAIL",
+        "after": "FAIL",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": true,
+        "message": "Status expected:<200> but was:<404>"
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testActuatorInfo_Public",
+        "before": "FAIL",
+        "after": "FAIL",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": true,
+        "message": "Status expected:<200> but was:<404>"
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_InvalidRequest",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testCreateEmployee_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_Unauthorized",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetAllEmployees_WithBasicAuth",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_NotFound",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.controller.EmployeeControllerTest#testGetEmployeeById_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": true,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.integration.EmployeeRepositoryIntegrationTest#<class>",
+        "before": "ERROR",
+        "after": "ERROR",
+        "outcome": "pre-existing-failure",
+        "modifiedByChange": false,
+        "message": "Could not find a valid Docker environment. Please see logs and check configuration"
+      },
+      {
+        "test": "com.example.migrationdemo.mapper.EmployeeMapperTest#testToEntity",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.mapper.EmployeeMapperTest#testToResponse",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testCreateEmployee_DuplicateEmployeeNumber",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_NotFound",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      },
+      {
+        "test": "com.example.migrationdemo.service.EmployeeServiceTest#testGetEmployeeById_Success",
+        "before": "PASS",
+        "after": "PASS",
+        "outcome": "still-passing",
+        "modifiedByChange": false,
+        "message": null
+      }
+    ]
+  },
+  "build": {
+    "command": "mvn -q verify -Dmaven.test.failure.ignore=true",
+    "exitCode": 0,
+    "stage": "complete",
+    "compiled": true,
+    "testsCompiled": true,
+    "packaged": true
+  },
+  "dependencies": {
+    "added": [],
+    "removed": [],
+    "captured": true
+  },
+  "durationMs": 126029,
+  "decision": {
+    "decision": "WRITE_TESTS",
+    "reasons": [],
+    "issues": 0,
+    "decidedAt": "2026-10-08T17:11:33.442Z",
+    "policy": {
+      "build_broken": true,
+      "existing_tests_newly_fail": true,
+      "acceptance_not_satisfied": true,
+      "behavior_changed": true,
+      "edge_case_gaps": false
+    }
+  }
+}

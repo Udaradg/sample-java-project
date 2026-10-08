@@ -16,4 +16,4 @@ arbiter** (Phase C step 3) reads all three; none of them alone decides whether a
 
 | Story | Title | Acceptance | Edge-case | Behavior |
 |---|---|---|---|---|
-| JIRA-001 | Add pagination, sorting and filtering to the employee listing endpoint | SATISFIED | GAPS_FOUND | BEHAVIOR_PRESERVED |
+| JIRA-001 | Add pagination, sorting and filtering to the employee listing endpoint | SATISFIED | NO_GAPS_FOUND | BEHAVIOR_PRESERVED |

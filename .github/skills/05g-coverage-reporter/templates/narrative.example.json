@@ -1,0 +1,24 @@
+{
+  "story_id": "JIRA-001",
+  "summary": "Every acceptance criterion of JIRA-001 is proven: 17 functional tests fail on the old code and pass on the new code (or, for the unchanged /search, /high-earners and no-parameter behaviour, pass on both), so the story is 100% complete as written. The change also clearly achieves its performance goal — the default listing payload with 2,000 rows drops from about 493 KB to about 5 KB and p95 latency falls by roughly two thirds. It is not ready to ship yet for two reasons: the existing EmployeeControllerTest still asserts the old bare-array response and now fails, and a very large page number (page=2147483647) now crashes the endpoint with a 500 where the old code answered 200. Three edge-case gaps reported by 04 are confirmed real by execution.",
+  "key_findings": [
+    "AC1-AC6 are all VERIFIED (TC-01..TC-17): paging defaults, the size cap of 100, whitelist sorting with 400 ErrorResponse on bad input, department/active filtering, the page envelope, and unchanged /search and /high-earners.",
+    "TC-24 regressed: page=2147483647 returns 500 on the new code (it returned 200 before). page x size overflows the integer row offset Spring Data JPA passes to Hibernate, and the generic handler turns that into a 500.",
+    "Build gate failed only because EmployeeControllerTest#testGetAllEmployees_Success still mocks the old getAllEmployees() signature; the plan predicted this break (risk 1) but the diff did not update the test.",
+    "04 gaps confirmed by execution: G1 non-numeric page returns a framework ProblemDetail without the ErrorResponse 'path'/'message' fields (TC-31), G2 an empty department filters to zero rows (TC-32), G3 the department filter is case-sensitive while /search is not (TC-33).",
+    "Security held where it matters most: authentication (TC-18..TC-20), SQL injection through sort and department (TC-21, TC-22) and error-body leaks (TC-23) all pass; the static scan found only two low-severity notes.",
+    "Performance improved on every compared metric; the second SQL statement per request is the expected count query and stays within its budget of 2 (TC-28)."
+  ],
+  "recommendations": [
+    { "priority": "high", "action": "Reject page numbers whose row offset (page x size) exceeds Integer.MAX_VALUE in buildPageable with an IllegalArgumentException, so the existing handler returns 400 instead of 500.", "refs": ["TC-24"] },
+    { "priority": "high", "action": "Update EmployeeControllerTest#testGetAllEmployees_Success to stub getAllEmployees(Pageable, String, Boolean) with a PageResponse and assert the envelope.", "refs": ["EmployeeControllerTest#testGetAllEmployees_Success", "AC4"] },
+    { "priority": "medium", "action": "Add a MethodArgumentTypeMismatchException handler to GlobalExceptionHandler that returns the standard ErrorResponse (status, error, message, path).", "refs": ["G1", "TC-31"] },
+    { "priority": "medium", "action": "Treat a blank department as 'no filter' and match department case-insensitively (criteriaBuilder.lower) to stay consistent with /search.", "refs": ["G2", "G3", "TC-32", "TC-33"] },
+    { "priority": "low", "action": "Avoid echoing the raw sort value in the 400 message (it reflects request input back to the caller).", "refs": ["SEC-ERROR-ECHO"] }
+  ],
+  "residual_risks": [
+    "All tests ran against H2. Behaviour on PostgreSQL (the production database in docker-compose) was not executed because Testcontainers 1.20.1 cannot reach Docker Engine 29 here; the change uses the portable Specification API, which lowers but does not remove that risk.",
+    "Latency was measured in-process with MockMvc on a developer machine; the numbers are good for old-versus-new comparison, not as absolute production figures.",
+    "Two pre-existing actuator test failures and the Testcontainers error exist on the old code too; they are reported but were not caused by this change."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-10-08T17:18:37.016Z",
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "tests_fingerprint": "233f29f3e2ca",
+  "locked_by_handoff_round": 2,
+  "test_changes_allowed": null,
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "TC-24 references G1, which 04 no longer reports for this diff (kept from the round-2 matrix)."
+  ],
+  "planned_ac_coverage": {
+    "covered": 6,
+    "total": 6,
+    "percent": 100,
+    "rows": [
+      {
+        "ac": "AC1",
+        "cases": [
+          "TC-01",
+          "TC-02",
+          "TC-03"
+        ],
+        "kinds": [
+          "positive",
+          "boundary"
+        ]
+      },
+      {
+        "ac": "AC2",
+        "cases": [
+          "TC-04",
+          "TC-05",
+          "TC-06",
+          "TC-07",
+          "TC-08"
+        ],
+        "kinds": [
+          "positive",
+          "negative"
+        ]
+      },
+      {
+        "ac": "AC3",
+        "cases": [
+          "TC-09",
+          "TC-10",
+          "TC-11",
+          "TC-12"
+        ],
+        "kinds": [
+          "positive",
+          "boundary"
+        ]
+      },
+      {
+        "ac": "AC4",
+        "cases": [
+          "TC-13",
+          "TC-14"
+        ],
+        "kinds": [
+          "positive"
+        ]
+      },
+      {
+        "ac": "AC5",
+        "cases": [
+          "TC-01",
+          "TC-15"
+        ],
+        "kinds": [
+          "positive",
+          "unchanged"
+        ]
+      },
+      {
+        "ac": "AC6",
+        "cases": [
+          "TC-16",
+          "TC-17"
+        ],
+        "kinds": [
+          "unchanged"
+        ]
+      }
+    ]
+  },
+  "by_category": {
+    "functional": 17,
+    "security": 9,
+    "performance": 4,
+    "reliability": 6
+  },
+  "new_test_files": [
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001AcceptanceTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001AcceptanceTest",
+      "methods": 17
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001PerformanceTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001PerformanceTest",
+      "methods": 4
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001ReliabilityTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001ReliabilityTest",
+      "methods": 6
+    },
+    {
+      "file": "src/test/java/com/example/migrationdemo/storytest/jira001/Jira001SecurityTest.java",
+      "fqcn": "com.example.migrationdemo.storytest.jira001.Jira001SecurityTest",
+      "methods": 9
+    }
+  ],
+  "test_cases": 36
+}

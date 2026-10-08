@@ -50,6 +50,7 @@ function renderOne(plan) {
   lines.push(`| **Status** | ${status} |`);
   lines.push(`| **Plan** | [${plan.id}](../02-story-analysis/${path.basename(plan.planFile)}) |`);
   if (result.diffFile) lines.push(`| **Diff** | [${result.diffFile}](../../../${result.diffFile}) |`);
+  if (result.rework) lines.push(`| **Rework round** | ${result.rework.round} — answers [${path.basename(result.rework.request)}](../05-test-gate/${path.basename(result.rework.request)}) (raised against diff \`${result.rework.baseFingerprint}\`) |`);
   lines.push('');
 
   if (status === 'Refused') {
@@ -67,6 +68,13 @@ function renderOne(plan) {
       lines.push(`- ${item.addressed ? '✅' : '❌'} **${item.criterion}** — ${item.howOrWhyNot}`);
     }
     lines.push('');
+    if (notes.reworkItemsAddressed && notes.reworkItemsAddressed.length) {
+      lines.push('## Stage-05 hand-off items addressed', '');
+      for (const item of notes.reworkItemsAddressed) {
+        lines.push(`- ${item.addressed ? '✅' : '❌'} **${item.item}** — ${item.how}`);
+      }
+      lines.push('');
+    }
     if (notes.deviationsFromPlan && notes.deviationsFromPlan.length) {
       lines.push('## Deviations from the plan', '');
       for (const d of notes.deviationsFromPlan) lines.push(`- ${d}`);
