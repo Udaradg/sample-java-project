@@ -109,6 +109,7 @@ Charts are SVG files on white cards, so they read the same on light and dark the
 
 - **Suggestions are attached to issues** by matching `narrative.recommendations[].refs` with each issue's refs (TC ids, AC ids, gap ids, test names, rule ids). Write refs precisely.
 - The hand-off never asks for new unit tests. Changed-code coverage stays information for reviewers.
+- **History:** every assignment is appended to `handoff-history.json`; section 7 of every later report lists each round (diff, found by, issues passed, outcome), and the at-a-glance row says how many hand-offs led here. A closed `rework_<id>.md` is re-rendered from the round's snapshot, so it stays the record of what the developer was given.
 - The hand-off is bound to the **diff fingerprint** it was raised against; 03 acts only on an `Assigned` hand-off for the current diff; 06 arbitrates only when the gate is `PROCEED` or `ACCEPTED_AS_IS`.
 - **Test lock:** `handoff.json` records the fingerprints of the test sources and the matrix. While the hand-off is open, `validate-matrix.js` refuses any change to them unless `--allow-test-changes "<reason>"` is given (only for a test that is itself wrong); the reason is shown in the report.
 - **Escalation** after `max_rework_rounds` (3): the automatic loop stops; a human sets `Assigned` (one more round) or `Accepted` (continue to 06 as it is), or revises the plan. The renderer keeps that human value on re-renders of the same diff. `handoff.auto_assign_to_developer: false` makes every hand-off escalate instead of assigning.

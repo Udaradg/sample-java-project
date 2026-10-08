@@ -1,0 +1,39 @@
+[
+  {
+    "round": 1,
+    "fingerprint": "dab6ee65edaf",
+    "mode": "triage",
+    "status": "Closed",
+    "assignedAt": "2026-10-08T17:00:00.000Z",
+    "reasons": [
+      "Triage: 1 existing test(s) pass on the old code but fail or disappear on the new code."
+    ],
+    "issues": [
+      {
+        "id": "ISS-01",
+        "severity": "high",
+        "title": "Existing test EmployeeControllerTest#testGetAllEmployees_Success passed on the old code and fails on the new code"
+      }
+    ],
+    "answeredBy": "b9d25dd663ea"
+  },
+  {
+    "round": 2,
+    "fingerprint": "b9d25dd663ea",
+    "mode": "full",
+    "status": "Closed",
+    "assignedAt": "2026-10-08T17:47:00.000Z",
+    "reasons": [
+      "Story test case(s) failed on the new code: TC-24 (high) — issues in the developed code go back to the developer."
+    ],
+    "issues": [
+      {
+        "id": "ISS-01",
+        "severity": "high",
+        "title": "TC-24 page=2147483647 does not cause a server error — confirms G1"
+      }
+    ],
+    "answeredBy": "f4cf2225e76f",
+    "passedOn": "f4cf2225e76f"
+  }
+]

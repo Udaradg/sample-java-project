@@ -415,7 +415,10 @@ function analysisAt(previous, current) {
 function handoffText(cov, handoff) {
   const id = cov.story_id;
   const link = `[rework_${id}.md](rework_${id}.md)`;
-  if (cov.next_step === 'PROCEED_TO_AUDIT') return '➖ Not needed — no issues to hand off';
+  if (cov.next_step === 'PROCEED_TO_AUDIT') {
+    const n = (handoff.history || []).length;
+    return n ? `➖ Not needed now — ${n} earlier hand-off(s) to 03_developer (round${n > 1 ? 's' : ''} 1${n > 1 ? `–${n}` : ''}) were fixed; see section 7` : '➖ Not needed — no issues to hand off';
+  }
   if (handoff.status === 'Escalated') return `⚠️ Escalated to a human (round ${handoff.round}, maximum ${cov.max_rework_rounds}) · ${link}`;
   if (handoff.status === 'Accepted') return `⏭️ Accepted as it is by a human — continues to 06 · ${link}`;
   return `📨 **Passed to 03_developer automatically** (round ${handoff.round}, no human approval) — ${cov.issues.length} issue(s) + suggestions + 02 plan + 04 analysis · ${link}`;
@@ -579,7 +582,9 @@ function renderHandoffSection(o, cov, narrative, handoff, heading) {
   const ver = verificationSummary(analysis, cov);
   o.push(`## ${heading}`, '');
   if (cov.next_step === 'PROCEED_TO_AUDIT') {
-    o.push('**No hand-off needed.** No issue was found that requires the developer; the story proceeds to **06_audit-and-pr**.', '');
+    o.push((handoff.history || []).length
+      ? '**No hand-off needed for this diff** — the story proceeds to **06_audit-and-pr**. It got here through the automatic developer loop below.'
+      : '**No hand-off needed.** No issue was found that requires the developer; the story proceeds to **06_audit-and-pr**.', '');
   } else if (handoff.status === 'Escalated') {
     o.push('> [!WARNING]', `> The automatic rework loop has reached round ${handoff.round} (maximum ${cov.max_rework_rounds}), so this round was **escalated to a human** instead of being assigned. The full details are in [rework_${id}.md](rework_${id}.md).`, '');
   } else {
@@ -594,6 +599,7 @@ function renderHandoffSection(o, cov, narrative, handoff, heading) {
     o.push(`| 🎯 Story acceptance criteria | all ${cov.acceptance_criteria.length}, with their current status |`);
     o.push(`| 🔒 Re-verification rule | ${cov.mode === 'triage' ? 'story tests are written once the fixed code passes triage' : `the same ${cov.cases.length} story tests re-run on the fix — **no new test cases are generated**`} |`, '');
   }
+  renderHistory(o, handoff.history || []);
   o.push('```mermaid');
   o.push('flowchart LR');
   o.push(`  R["05 · Story tests"] --> D{"Issues in the<br/>developed code?"}`);
@@ -919,6 +925,7 @@ function renderOne(change, scoring) {
   }
 
   const handoff = syncHandoff(cov, narrative, scoring);
+  handoff.history = updateHistory(cov, handoff.status ? handoff : { status: null, round: 0 });
   const charts = writeCharts(cov);
   const text = cov.mode === 'triage' ? renderTriageReport(cov, narrative, charts, handoff) : renderReport(cov, narrative, charts, handoff);
   ctx.writeText(ctx.reportPathFor(id), text);

@@ -37,7 +37,8 @@ node scripts/render-report.js --story JIRA-001
 |---|---|
 | `docs/agent_output/05-test-gate/test-report_<id>.md` | everyone — the complete report |
 | `docs/agent_output/05-test-gate/rework_<id>.md` | 03_developer — the developer hand-off, assigned automatically whenever rework is needed |
-| `.github/.pipeline-context/test-exec/<id>/handoff.json` | the same hand-off, machine-readable (also locks the tests for re-verification) |
+| `.github/.pipeline-context/test-exec/<id>/handoff.json` | the same hand-off, machine-readable (also locks the tests for re-verification and snapshots the round) |
+| `.github/.pipeline-context/test-exec/<id>/handoff-history.json` | every round passed to 03_developer and how it was resolved — shown in section 7 of every report |
 | `docs/agent_output/05-test-gate/charts/<id>-*.svg` | embedded charts |
 | `docs/agent_output/05-test-gate/README.md` | stage index (regenerated) |
 
