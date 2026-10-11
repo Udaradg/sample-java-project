@@ -24,7 +24,7 @@ function main() {
       : (currentDevStatus(p.id) || (p.status === 'Approved' ? 'not started' : 'awaiting approval'));
     console.log(`${pad(p.id, 11)}${pad(p.status, 12)}${pad(dev, 16)}${pad(p.title, 50)}`);
   }
-  console.log('\nREWORK rN = stage 05 assigned a developer hand-off (automatic): run create-worktree.js --story <ID> --rework');
+  console.log('\nREWORK rN = stage 05 or 06 assigned a developer hand-off (automatic): run create-worktree.js --story <ID> --rework');
 }
 
 main();

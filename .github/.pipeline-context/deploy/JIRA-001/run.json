@@ -1,0 +1,57 @@
+{
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "plan_fingerprint": "67d53447be03",
+  "run_id": "745f15",
+  "project": "pipeline-deploy-jira-001",
+  "started_at": "2026-10-11T05:17:34.359Z",
+  "finished_at": "2026-10-11T05:18:14.790Z",
+  "environment_error": {
+    "stage": "prerequisite",
+    "message": "Pre-existing deployment prerequisite missing (not caused by this diff): postgresql-driver — The deployment runs against PostgreSQL, so the packaged application must contain the PostgreSQL JDBC driver (runtime scope in pom.xml).",
+    "output": null
+  },
+  "config": {
+    "host_port": 18080,
+    "postgres_volume": "sample-java-project_postgres_data",
+    "load": {
+      "total_vus": 20,
+      "ramp_up_seconds": 15,
+      "steady_seconds": 60,
+      "ramp_down_seconds": 10
+    },
+    "budgets": {
+      "$errors": "Errors under load are development issues and go to 03_developer automatically.",
+      "max_server_errors": 0,
+      "max_transport_errors": 0,
+      "max_unexpected_status_rate": 0.01,
+      "$warnings": "Latency and throughput over budget with zero errors are warnings only — they lower the stage-07 score, they are not handed to the developer.",
+      "p95_ms": 500,
+      "p99_ms": 1500,
+      "min_rps": 20
+    },
+    "k6_image": "grafana/k6:0.54.0"
+  },
+  "phases": {},
+  "stages": {
+    "preflight": {
+      "ok": true,
+      "docker": "29.8.2",
+      "compose": "5.5.1"
+    },
+    "package": {
+      "ok": true,
+      "durationMs": 17963,
+      "output": null
+    },
+    "prerequisites": [
+      {
+        "id": "postgresql-driver",
+        "why": "The deployment runs against PostgreSQL, so the packaged application must contain the PostgreSQL JDBC driver (runtime scope in pom.xml).",
+        "jar": "spring-boot-migration-demo-1.0.0.jar",
+        "present": false,
+        "diff_touches_pom": false
+      }
+    ]
+  }
+}

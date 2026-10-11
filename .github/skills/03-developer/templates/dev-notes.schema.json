@@ -21,13 +21,13 @@
     "deviationsFromPlan": { "type": "array", "items": { "type": "string" } },
     "followUps": { "type": "array", "items": { "type": "string" } },
     "reworkItemsAddressed": {
-      "description": "Rework rounds only: one entry per issue in the stage-05 developer hand-off (ISS-01, ISS-02, …).",
+      "description": "Rework rounds only: one entry per issue in the developer hand-off (stage 05: ISS-01, …; stage 06: DEP-01, …).",
       "type": "array",
       "items": {
         "type": "object",
         "required": ["item", "addressed", "how"],
         "properties": {
-          "item": { "type": "string", "pattern": "^ISS-\\d{2,3}$" },
+          "item": { "type": "string", "pattern": "^(ISS|DEP)-\\d{2,3}$" },
           "addressed": { "type": "boolean" },
           "how": { "type": "string", "minLength": 1 }
         }

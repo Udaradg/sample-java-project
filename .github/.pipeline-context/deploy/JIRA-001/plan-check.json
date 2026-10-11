@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-10-11T05:11:20.704Z",
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "plan_fingerprint": "67d53447be03",
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "coverage": [
+    {
+      "endpoint": "GET /api/v1/employees",
+      "state": "load-tested"
+    }
+  ]
+}

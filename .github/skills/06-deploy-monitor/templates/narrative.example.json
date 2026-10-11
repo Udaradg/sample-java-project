@@ -1,0 +1,16 @@
+{
+  "story_id": "JIRA-001",
+  "fingerprint": "0123456789ab",
+  "summary": "The patched service built, started on PostgreSQL in 38s and stayed UP through the monitoring window, but the paged listing returned 500 for every sorted request under load. The application log shows a PropertyReferenceException for the sort property, so the sort whitelist accepts a field name that does not exist on the entity.",
+  "findings": [
+    { "text": "Every request of the filtered_sorted step failed with 500 once load started; the first_page step without sort was clean.", "refs": ["DEP-01", "DEP-02"] },
+    { "text": "p95 latency stayed within budget; the only warning is throughput, caused by the failing requests returning fast.", "refs": ["W-01"] }
+  ],
+  "suggestions": [
+    { "priority": "high", "action": "Map the public sort key lastName to the entity property lastName (not last_name) in the sort whitelist in EmployeeController, and reject unknown keys with 400 before building the PageRequest.", "refs": ["DEP-01", "DEP-02"] }
+  ],
+  "residual_risks": [
+    "Local Docker on a developer machine: latency and throughput are not production numbers.",
+    "The reused database holds only the seeded rows plus this run's rows, so large-table behaviour is not shown."
+  ]
+}

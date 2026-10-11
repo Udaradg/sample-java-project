@@ -4,10 +4,10 @@
  * Refuses outright if the plan's Status is anything other than exactly Approved.
  *
  * With --rework, the worktree starts from the story's CURRENT diff (re-applied on top of HEAD) so
- * the Developer only adds the fixes the stage-05 developer hand-off lists. Stage 05 assigns that
- * hand-off automatically (no human approval); this refuses unless
- * docs/agent_output/05-test-gate/rework_<id>.md has Status exactly Assigned and was raised against
- * the current diff.
+ * the Developer only adds the fixes the developer hand-off lists. Stage 05 (story tests) or stage 06
+ * (deployment) assigns that hand-off automatically (no human approval); this refuses unless
+ * docs/agent_output/05-test-gate/rework_<id>.md or docs/agent_output/06-deploy/rework_<id>.md has
+ * Status exactly Assigned and was raised against the current diff.
  *
  *   node scripts/create-worktree.js --story JIRA-001
  *   node scripts/create-worktree.js --story JIRA-001 --rework
@@ -50,10 +50,10 @@ function main() {
     if (!rework) {
       const found = readRework(plan.id);
       const why = !found
-        ? 'there is no stage-05 developer hand-off for this story'
+        ? 'there is no developer hand-off (stage 05 or 06) for this story'
         : (found.status !== 'Assigned'
           ? `its developer hand-off Status is "${found.status}", not "Assigned" (see ${found.relativeFile})`
-          : 'the developer hand-off was raised against an older diff — stage 05 must re-run first');
+          : `the developer hand-off was raised against an older diff — ${found.stage} must re-run first`);
       console.error(`${plan.id} — REFUSED: ${why}.`);
       process.exitCode = 1;
       return;
@@ -82,12 +82,13 @@ function main() {
     fs.mkdirSync(WORK_DIR, { recursive: true });
     fs.writeFileSync(reworkMarkerPathFor(plan.id), JSON.stringify({
       round: rework.round,
+      source: rework.stage,
       request: rework.relativeFile,
       baseFingerprint: rework.fingerprint,
       startedAt: new Date().toISOString(),
     }, null, 2));
-    const handoff = readHandoffJson(plan.id);
-    console.log(`${plan.id} — REWORK round ${rework.round} (assigned by stage 05): worktree ready at ${worktreeDir}`);
+    const handoff = readHandoffJson(plan.id, rework.source);
+    console.log(`${plan.id} — REWORK round ${rework.round} (assigned by ${rework.stage}): worktree ready at ${worktreeDir}`);
     if (handoff) handoff.issues.forEach((i) => console.log(`  ${i.id} [${i.severity}] ${i.title.slice(0, 110)}`));
     console.log(`The current diff is already applied there. Fix the issues in ${rework.relativeFile} (with its plan context and suggestions), then run:`);
   } else {

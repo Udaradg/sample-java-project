@@ -1,0 +1,11 @@
+{
+  "name": "06-deploy-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deploys a story's diff to local Docker (app + PostgreSQL on a reused volume) from a throwaway worktree, monitors health and logs, smoke- and load-tests it with k6 in Docker, classifies the run against deploy.json and hands runtime errors to 03_developer automatically. Stage 06.",
+  "type": "commonjs",
+  "scripts": {
+    "workload": "node scripts/list-workload.js"
+  },
+  "dependencies": {}
+}

@@ -50,7 +50,7 @@ function renderOne(plan) {
   lines.push(`| **Status** | ${status} |`);
   lines.push(`| **Plan** | [${plan.id}](../02-story-analysis/${path.basename(plan.planFile)}) |`);
   if (result.diffFile) lines.push(`| **Diff** | [${result.diffFile}](../../../${result.diffFile}) |`);
-  if (result.rework) lines.push(`| **Rework round** | ${result.rework.round} — answers [${path.basename(result.rework.request)}](../05-test-gate/${path.basename(result.rework.request)}) (raised against diff \`${result.rework.baseFingerprint}\`) |`);
+  if (result.rework) lines.push(`| **Rework round** | ${result.rework.round} — answers [${path.basename(result.rework.request)}](../../../${result.rework.request})${result.rework.source ? ` from ${result.rework.source}` : ''} (raised against diff \`${result.rework.baseFingerprint}\`) |`);
   lines.push('');
 
   if (status === 'Refused') {
@@ -69,7 +69,7 @@ function renderOne(plan) {
     }
     lines.push('');
     if (notes.reworkItemsAddressed && notes.reworkItemsAddressed.length) {
-      lines.push('## Stage-05 hand-off items addressed', '');
+      lines.push('## Developer hand-off items addressed', '');
       for (const item of notes.reworkItemsAddressed) {
         lines.push(`- ${item.addressed ? '✅' : '❌'} **${item.item}** — ${item.how}`);
       }

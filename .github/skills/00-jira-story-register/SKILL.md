@@ -7,7 +7,7 @@ argument-hint: 'Nothing (lists every story), or --full to include the full story
 # JIRA Story Register
 
 Step **00** — the pipeline's input, before any agent runs. Two skills read stories (`02-story-analyst`
-and `06b-scribe`); they both read them through this one, so the story-file contract is defined in
+and `07b-scribe`); they both read them through this one, so the story-file contract is defined in
 exactly one place.
 
 **The register is read-only input.** It is owned by whoever files the story — a human, a JIRA export,

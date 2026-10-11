@@ -19,7 +19,7 @@ about that diff, against the real, existing application behavior:
    exception types, return values, field visibility)?
 
 These three checks are independent of each other and can be run in any order — none needs another's
-result. You do not decide whether a change ships; `06_audit-and-pr` reads all three afterward,
+result. You do not decide whether a change ships; `07_audit-and-pr` reads all three afterward,
 alongside the test-execution and build reports.
 
 ## Skill
@@ -109,7 +109,7 @@ each verdict so nobody mistakes the report for a claim that the change builds.
   `acceptanceCriteriaPlan` — if it isn't explained, it goes in `out_of_scope_changes`, full stop.
   Don't rely on the mechanical signature diff alone — it is regex-based, not a real parser.
 - DO NOT judge whether an out-of-scope change or a found gap is *acceptable to ship* — that is
-  `06_audit-and-pr`'s job — and DO NOT propose or write a fix for anything any of the three checks
+  `07_audit-and-pr`'s job — and DO NOT propose or write a fix for anything any of the three checks
   find. Reopening a story's scope is a decision for the user, not something to act on unilaterally.
 - DO NOT print full file contents or entire reports into chat — link to them.
 - No `npm install` is needed for this skill.

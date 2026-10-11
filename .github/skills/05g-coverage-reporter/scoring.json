@@ -3,7 +3,7 @@
   "rework_threshold": 75,
   "max_rework_rounds": 3,
   "handoff": {
-    "$comment": "When rework is needed, stage 05 assigns the story to 03_developer itself — no human approval. After max_rework_rounds the hand-off is Escalated and the automatic loop stops until a human decides.",
+    "$comment": "When rework is needed, stage 05 assigns the story to 03_developer itself — no human approval. After max_rework_rounds (counted together with stage-06 deployment hand-offs) the hand-off is Escalated and the automatic loop stops until a human decides.",
     "auto_assign_to_developer": true
   },
   "triage": {

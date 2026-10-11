@@ -30,10 +30,12 @@ const PATHS = {
   PLANS_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '02-story-analysis'),
   OUT_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '03-development'),
   OUT_README: path.join(REPO_ROOT, 'docs', 'agent_output', '03-development', 'README.md'),
-  // Read-only here: stage 05 writes developer hand-offs (rework_<id>.md) and assigns them to the
-  // Developer automatically; the Developer acts on them.
+  // Read-only here: stages 05 and 06 write developer hand-offs (rework_<id>.md) and assign them to
+  // the Developer automatically; the Developer acts on them.
   REWORK_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '05-test-gate'),
   HANDOFF_DATA_DIR: path.join(DATA_DIR, 'test-exec'),
+  DEPLOY_REWORK_DIR: path.join(REPO_ROOT, 'docs', 'agent_output', '06-deploy'),
+  DEPLOY_HANDOFF_DATA_DIR: path.join(DATA_DIR, 'deploy'),
 };
 
 function rel(target) {
@@ -93,7 +95,7 @@ function currentDevStatus(id) {
 }
 
 // ---------------------------------------------------------------------------
-// Rework requests from stage 05 (human-approved) — read-only
+// Developer hand-offs from stage 05 (story tests) and stage 06 (deployment) — read-only
 // ---------------------------------------------------------------------------
 
 /**
@@ -113,13 +115,19 @@ function reworkField(text, label) {
   return m ? m[1].trim() : null;
 }
 
-/** The stage-05 developer hand-off for a story (rework_<id>.md), or null. */
-function readRework(id) {
-  const file = reworkPathFor(id);
+const HANDOFF_SOURCES = {
+  '05': { stage: 'stage 05 (story tests)', dir: () => PATHS.REWORK_DIR, data: () => PATHS.HANDOFF_DATA_DIR },
+  '06': { stage: 'stage 06 (deployment)', dir: () => PATHS.DEPLOY_REWORK_DIR, data: () => PATHS.DEPLOY_HANDOFF_DATA_DIR },
+};
+
+function readReworkFrom(id, source) {
+  const file = path.join(HANDOFF_SOURCES[source].dir(), `rework_${id}.md`);
   if (!fs.existsSync(file)) return null;
   const text = fs.readFileSync(file, 'utf8');
   const round = Number.parseInt(reworkField(text, 'Round') || '', 10);
   return {
+    source,
+    stage: HANDOFF_SOURCES[source].stage,
     file,
     relativeFile: rel(file),
     status: (reworkField(text, 'Status') || '').replace(/[^A-Za-z]/g, ''),
@@ -128,9 +136,16 @@ function readRework(id) {
   };
 }
 
+/** The developer hand-off for the current diff (stage 06 first, then 05), else the latest one found, or null. */
+function readRework(id) {
+  const found = ['06', '05'].map((s) => readReworkFrom(id, s)).filter(Boolean);
+  const current = diffFingerprint(id);
+  return found.find((r) => r.fingerprint === current) || found.sort((a, b) => b.round - a.round)[0] || null;
+}
+
 /**
- * A rework is pending when stage 05 has ASSIGNED the hand-off to the Developer (automatically — no
- * human approval) AND it was raised against the diff that is current now (once the Developer
+ * A rework is pending when stage 05 or 06 has ASSIGNED a hand-off to the Developer (automatically —
+ * no human approval) AND it was raised against the diff that is current now (once the Developer
  * captures a new diff it no longer is).
  */
 function pendingRework(id) {
@@ -139,9 +154,9 @@ function pendingRework(id) {
   return rework.fingerprint === diffFingerprint(id) ? rework : null;
 }
 
-/** The machine-readable hand-off (issues ISS-01…, suggestions, plan, 04 analysis), or null. */
-function readHandoffJson(id) {
-  const file = path.join(PATHS.HANDOFF_DATA_DIR, id, 'handoff.json');
+/** The machine-readable hand-off (issues ISS-01… or DEP-01…, suggestions, plan, analysis), or null. */
+function readHandoffJson(id, source = '05') {
+  const file = path.join(HANDOFF_SOURCES[source].data(), id, 'handoff.json');
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 }
 

@@ -11,7 +11,7 @@ plan out.** Nothing executes until this skill says the plan covers every accepta
 
 Also home of the shared library every stage-05 skill uses
 (`scripts/lib/test-context.js`: paths, diff parsing, worktrees, Maven, schema validation and the
-developer hand-off gate that 03 and 06 read too).
+developer hand-off gate that 03, 06 and 07 read too).
 
 ## Files
 
@@ -20,7 +20,7 @@ developer hand-off gate that 03 and 06 read too).
 | `scripts/collect-scope.js` | Facts: ACs (AC1..ACn), out of scope, plan, changed files/endpoints/params, 04 gaps (G1..Gn, U1..Un), related tests, toolchain → `scope.json` + `scope.facts.md` |
 | `scripts/validate-matrix.js` | The **planned-coverage gate**: schema, 100% AC coverage, gaps, categories, test refs, file safety, and the **re-verification lock** (no new test cases after a hand-off) → `matrix-check.json` |
 | `scripts/list-workload.js` | Where every story stands in stage 05 (all steps, stale detection, review state) |
-| `scripts/lib/test-context.js` | Shared library for 05a–05g (and the review gate used by 03 and 06) |
+| `scripts/lib/test-context.js` | Shared library for 05a–05g (and the review gate used by 03, 06 and 07) |
 | `templates/test-matrix.schema.json` | Schema of the agent-authored matrix |
 | `templates/test-matrix.example.json` | A complete worked example (JIRA-001, 36 cases) |
 | `reference.md` | **How to design the matrix** — read before writing one |

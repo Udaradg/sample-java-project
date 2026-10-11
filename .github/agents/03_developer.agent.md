@@ -36,23 +36,30 @@ without consequence, with the deterministic outcome decided by a script rather t
 ## Default behaviour
 
 With no argument, process every plan whose `Status` is `Approved` and that has no development
-report yet, plus every story that stage 05 has **handed back to you** (`rework_<id>.md` Status
-`Assigned` — see Rework mode). Narrow to one story only when named.
+report yet, plus every story that stage 05 or stage 06 has **handed back to you** (`rework_<id>.md`
+Status `Assigned` — see Rework mode). Narrow to one story only when named.
 
-## Rework mode (automatic hand-off from stage 05 — no human approval)
+## Rework mode (automatic hand-off from stage 05 or 06 — no human approval)
 
-When `05_additional-test-execution` finds issues in the developed code it writes a **developer
-hand-off** — `docs/agent_output/05-test-gate/rework_<id>.md` (and `handoff.json` beside its working
-data) — and assigns it to you automatically (`Status: Assigned`). `list-workload.js` shows the story
-as `REWORK rN`. The hand-off brings together everything the earlier agents concluded:
+Two stages hand work back to you, the same way:
 
-- **Issues to fix** (`ISS-01`, …) — where each was found, the evidence, the failing test, the related
-  AC or 04 gap, and a suggested fix.
+- `05_additional-test-execution` — issues found by executed story tests:
+  `docs/agent_output/05-test-gate/rework_<id>.md` (issues `ISS-01`, …).
+- `06_deploy-and-monitor` — runtime errors found when the change was deployed to local Docker
+  (PostgreSQL) and load-tested: `docs/agent_output/06-deploy/rework_<id>.md` (issues `DEP-01`, …,
+  with log samples and failing requests as evidence). These may not reproduce on H2 or in unit tests.
+
+Each hand-off is assigned to you automatically (`Status: Assigned`), and `list-workload.js` shows
+the story as `REWORK rN`. Both stages share one round counter (3 rounds). A hand-off brings together
+everything the earlier agents concluded:
+
+- **Issues to fix** (`ISS-01`/`DEP-01`, …) — where each was found, the evidence, the failing test or
+  request, the related AC or 04 gap, and a suggested fix.
 - **The 02_story-analyst plan** — approach, affected files, the planned change per acceptance
   criterion, risks. This is your scope.
 - **The 04_existing-app-test-agent analysis** — acceptance-check, edge-case review (with how stage 05
   settled each gap by execution) and behavior guard.
-- **Stage-05 suggestions** — prioritized fix suggestions; guidance, not scope.
+- **Stage-05/06 suggestions** — prioritized fix suggestions; guidance, not scope.
 
 1. Read the hand-off in full, then the plan and the story it points to.
 2. `node scripts/create-worktree.js --story <ID> --rework` — refuses unless the hand-off's `Status` is
@@ -63,9 +70,9 @@ as `REWORK rN`. The hand-off brings together everything the earlier agents concl
    intentionally changed) is part of the fix; changing any other test to make it pass is not.
    **Do not write new unit tests** — stage 05 re-runs its own locked tests against your fix.
 4. `node scripts/finalize-change.js --story <ID>`, then update `dev-notes.json` — add
-   `reworkItemsAddressed` with one entry per `ISS` id (addressed or not, and how) — and run
-   `render-dev-report.js`. The new diff gets a new fingerprint, which retires the hand-off; 04 and 05
-   then re-run for the story.
+   `reworkItemsAddressed` with one entry per `ISS`/`DEP` id (addressed or not, and how) — and run
+   `render-dev-report.js`. The new diff gets a new fingerprint, which retires the hand-off; 04, 05
+   and 06 then re-run for the story.
 
 If an issue cannot be fixed without going beyond the approved plan, do not widen the scope: mark it
 `addressed: false` with the reason, and say so in your output — a human revises the plan.
@@ -106,8 +113,8 @@ If an issue cannot be fixed without going beyond the approved plan, do not widen
   don't freelance around it.
 - DO NOT invent an acceptance-criteria mapping in `dev-notes.json` that the diff doesn't actually
   satisfy.
-- DO NOT start a rework unless the stage-05 hand-off's `Status` is exactly `Assigned`, and never
-  edit the hand-off — it belongs to stage 05.
+- DO NOT start a rework unless the stage-05 or stage-06 hand-off's `Status` is exactly `Assigned`,
+  and never edit the hand-off — it belongs to the stage that wrote it.
 - DO NOT print the full diff, entire source files, or the whole report into chat — link to them.
 - No `npm install` is needed for this skill.
 

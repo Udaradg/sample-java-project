@@ -1,0 +1,68 @@
+{
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "rationale": "JIRA-001 changes GET /api/v1/employees from a bare list to a database-paged, sortable, filterable page envelope, so the listing flow carries most of the virtual users and covers every new parameter: defaults (AC5), explicit page/size (AC1), the clamped oversize request (AC1), whitelisted sort (AC2), department/active filters (AC3) and a rejected sort that must stay a 400 rather than a 500 (AC2). The change also touches EmployeeService and EmployeeRepository (JpaSpecificationExecutor), which the unchanged write path shares, so a CRUD flow on rows this run owns exercises create/read/update/delete against PostgreSQL under concurrency. A light flow over /search and /high-earners checks AC6 (unchanged endpoints), and an unauthenticated call confirms the changed endpoint still requires authentication under load.",
+  "flows": [
+    {
+      "name": "list_employees",
+      "description": "Paged, sorted and filtered listing — the changed endpoint",
+      "weight": 6,
+      "steps": [
+        { "name": "default_page", "method": "GET", "path": "/api/v1/employees", "expect_status": [200] },
+        { "name": "explicit_page", "method": "GET", "path": "/api/v1/employees", "query": { "page": "0", "size": "20" }, "expect_status": [200] },
+        { "name": "clamped_size", "method": "GET", "path": "/api/v1/employees", "query": { "page": "0", "size": "500" }, "expect_status": [200] },
+        { "name": "sorted_salary_desc", "method": "GET", "path": "/api/v1/employees", "query": { "sort": "salary,desc", "size": "10" }, "expect_status": [200] },
+        { "name": "filtered_sorted", "method": "GET", "path": "/api/v1/employees", "query": { "department": "Technology", "active": "true", "sort": "lastName,asc", "size": "10" }, "expect_status": [200] },
+        { "name": "second_page_created_at", "method": "GET", "path": "/api/v1/employees", "query": { "page": "1", "size": "5", "sort": "createdAt,asc" }, "expect_status": [200] },
+        { "name": "invalid_sort_field", "method": "GET", "path": "/api/v1/employees", "query": { "sort": "password,asc" }, "expect_status": [400] }
+      ]
+    },
+    {
+      "name": "employee_crud",
+      "description": "Create, read, update and delete one employee this run owns (shared service/repository path)",
+      "weight": 3,
+      "steps": [
+        {
+          "name": "create",
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "body": { "employeeNumber": "{{uniq}}", "firstName": "Load", "lastName": "Test", "email": "{{uniq}}@loadtest.local", "department": "LoadTest", "salary": 50000 },
+          "expect_status": [201],
+          "capture": { "id": "id" }
+        },
+        { "name": "read", "method": "GET", "path": "/api/v1/employees/{{id}}", "expect_status": [200] },
+        { "name": "list_own_department", "method": "GET", "path": "/api/v1/employees", "query": { "department": "LoadTest", "size": "5" }, "expect_status": [200] },
+        {
+          "name": "update",
+          "method": "PUT",
+          "path": "/api/v1/employees/{{id}}",
+          "body": { "firstName": "Load", "lastName": "Updated", "department": "LoadTest", "salary": 51000 },
+          "expect_status": [200]
+        },
+        { "name": "delete", "method": "DELETE", "path": "/api/v1/employees/{{id}}", "expect_status": [204] }
+      ]
+    },
+    {
+      "name": "unchanged_queries",
+      "description": "AC6 — /search and /high-earners keep working as before",
+      "weight": 1,
+      "steps": [
+        { "name": "search_department", "method": "GET", "path": "/api/v1/employees/search", "query": { "department": "Technology" }, "expect_status": [200] },
+        { "name": "high_earners", "method": "GET", "path": "/api/v1/employees/high-earners", "query": { "salary": "80000" }, "expect_status": [200] }
+      ]
+    },
+    {
+      "name": "unauthenticated",
+      "description": "The changed endpoint still requires authentication under load",
+      "weight": 1,
+      "steps": [
+        { "name": "list_without_auth", "method": "GET", "path": "/api/v1/employees", "auth": false, "expect_status": [401] }
+      ]
+    }
+  ],
+  "cleanup": [
+    { "table": "employees", "column": "employee_number" },
+    { "table": "employees", "column": "email" }
+  ],
+  "not_load_tested": []
+}

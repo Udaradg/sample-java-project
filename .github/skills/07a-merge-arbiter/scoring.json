@@ -1,0 +1,40 @@
+{
+  "$comment": "Merge arbiter scoring config — externalized and auditable. Edit weights/thresholds here, never in compute-score.js.",
+  "hard_gates": {
+    "acceptance_not_satisfied_blocks": true,
+    "build_failed_blocks": true,
+    "$deployment": "Stage 06: a deployment or load test that failed (errors) blocks, even when a human Accepted the escalated hand-off.",
+    "deployment_failed_blocks": true,
+    "load_failed_blocks": true
+  },
+  "weights": {
+    "edgecase": {
+      "NO_GAPS_FOUND": 25,
+      "INCONCLUSIVE": 12,
+      "GAPS_FOUND": 0
+    },
+    "behavior": {
+      "BEHAVIOR_PRESERVED": 25,
+      "INCONCLUSIVE": 12,
+      "BEHAVIOR_CHANGED": 0
+    },
+    "qa": {
+      "Passed": 35,
+      "Failed": 0
+    },
+    "load": {
+      "$comment": "Stage 06 Load Test. 'Passed with warnings' = latency/throughput over budget with zero errors.",
+      "Passed": 15,
+      "Passed with warnings": 5,
+      "Failed": 0,
+      "Not Run": 0
+    }
+  },
+  "default_threshold": 85,
+  "priority_thresholds": {
+    "Critical": 90,
+    "High": 85,
+    "Medium": 75,
+    "Low": 65
+  }
+}

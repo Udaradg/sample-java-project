@@ -135,7 +135,7 @@ function renderHandoff(cov, narrative, analysis, state, story) {
   } else if (state.status === 'Escalated') {
     o.push('> [!WARNING]', `> **Escalated to a human.** ${state.history || `The automatic rework loop reached round ${state.round}, above the maximum of ${cov.max_rework_rounds}.`} It is no longer assigned automatically. A human decides: revise the plan with **02_story-analyst**, set **Status** to \`Assigned\` to give 03_developer another round, or set it to \`Accepted\` to let the story continue to 06 as it is.`, '');
   } else if (state.status === 'Accepted') {
-    o.push('> [!NOTE]', '> **Accepted as it is by a human.** The story continues to 06_audit-and-pr without further rework.', '');
+    o.push('> [!NOTE]', '> **Accepted as it is by a human.** The story continues to 06_deploy-and-monitor without further rework.', '');
   } else {
     o.push('> [!IMPORTANT]', `> **Assigned to 03_developer automatically — no human approval needed.** 05_additional-test-execution found ${cov.issues.length} issue(s) in the developed code. This hand-off gives the developer everything needed to fix them in one pass: the issues and how to fix them (section 2), the approved plan from 02_story-analyst (section 3), the analysis from 04_existing-app-test-agent (section 4) and this agent's suggestions (section 5). After the fix, 04 and 05 re-run — **05 reuses the same tests; no new test cases are written.**`, '');
   }
@@ -261,7 +261,7 @@ function syncHandoff(cov, narrative, scoring) {
     if (existing && existing.status !== 'Closed') {
       // The closed hand-off stays the record of what was given to the developer — rendered from the
       // snapshot taken when it was assigned, not from the (now passing) current diff.
-      const history = `On ${now.slice(0, 10)}, diff \`${cov.fingerprint}\` passed stage 05 with ${cov.overall.percent}% (JIRA story completion ${cov.story_completion.percent}%) and proceeds to 06_audit-and-pr. Below is the hand-off as it was given to 03_developer for diff \`${existing.fingerprint}\`.`;
+      const history = `On ${now.slice(0, 10)}, diff \`${cov.fingerprint}\` passed stage 05 with ${cov.overall.percent}% (JIRA story completion ${cov.story_completion.percent}%) and proceeds to 06_deploy-and-monitor. Below is the hand-off as it was given to 03_developer for diff \`${existing.fingerprint}\`.`;
       if (previous && previous.snapshot && previous.fingerprint === existing.fingerprint) {
         const snap = previous.snapshot;
         const pastCov = { ...snap, story_id: id, title: cov.title, fingerprint: previous.fingerprint, issues: previous.issues };
@@ -280,7 +280,7 @@ function syncHandoff(cov, narrative, scoring) {
   }
 
   let status = 'Assigned';
-  let round = 1;
+  let round = ctx.deployReworkRound(id) + 1;
   let assignedAt = now;
   let history = '';
   if (existing) {
@@ -289,7 +289,8 @@ function syncHandoff(cov, narrative, scoring) {
       if (['Assigned', 'Escalated', 'Accepted'].includes(existing.status)) status = existing.status;
       if (previous && previous.fingerprint === cov.fingerprint && previous.assignedAt) assignedAt = previous.assignedAt;
     } else {
-      round = (existing.round || 0) + 1;
+      // Stage 06 hand-offs count toward the same max_rework_rounds.
+      round = Math.max(existing.round || 0, ctx.deployReworkRound(id)) + 1;
     }
   }
   if (status === 'Assigned' && round > cov.max_rework_rounds && !(existing && existing.fingerprint === cov.fingerprint)) {
@@ -420,12 +421,12 @@ function handoffText(cov, handoff) {
     return n ? `➖ Not needed now — ${n} earlier hand-off(s) to 03_developer (round${n > 1 ? 's' : ''} 1${n > 1 ? `–${n}` : ''}) were fixed; see section 7` : '➖ Not needed — no issues to hand off';
   }
   if (handoff.status === 'Escalated') return `⚠️ Escalated to a human (round ${handoff.round}, maximum ${cov.max_rework_rounds}) · ${link}`;
-  if (handoff.status === 'Accepted') return `⏭️ Accepted as it is by a human — continues to 06 · ${link}`;
+  if (handoff.status === 'Accepted') return `⏭️ Accepted as it is by a human — continues to 06_deploy-and-monitor · ${link}`;
   return `📨 **Passed to 03_developer automatically** (round ${handoff.round}, no human approval) — ${cov.issues.length} issue(s) + suggestions + 02 plan + 04 analysis · ${link}`;
 }
 
 function nextStepText(cov, handoff) {
-  if (cov.next_step === 'PROCEED_TO_AUDIT') return '✅ PROCEED_TO_AUDIT — continue to 06_audit-and-pr';
+  if (cov.next_step === 'PROCEED_TO_AUDIT') return '✅ PROCEED_TO_AUDIT — continue to 06_deploy-and-monitor';
   if (handoff.status === 'Escalated') return '⚠️ REWORK_RECOMMENDED — escalated to a human (automatic loop stopped)';
   return `🔁 REWORK_RECOMMENDED — passed to 03_developer (round ${handoff.round})`;
 }
@@ -583,8 +584,8 @@ function renderHandoffSection(o, cov, narrative, handoff, heading) {
   o.push(`## ${heading}`, '');
   if (cov.next_step === 'PROCEED_TO_AUDIT') {
     o.push((handoff.history || []).length
-      ? '**No hand-off needed for this diff** — the story proceeds to **06_audit-and-pr**. It got here through the automatic developer loop below.'
-      : '**No hand-off needed.** No issue was found that requires the developer; the story proceeds to **06_audit-and-pr**.', '');
+      ? '**No hand-off needed for this diff** — the story proceeds to **06_deploy-and-monitor**. It got here through the automatic developer loop below.'
+      : '**No hand-off needed.** No issue was found that requires the developer; the story proceeds to **06_deploy-and-monitor**.', '');
   } else if (handoff.status === 'Escalated') {
     o.push('> [!WARNING]', `> The automatic rework loop has reached round ${handoff.round} (maximum ${cov.max_rework_rounds}), so this round was **escalated to a human** instead of being assigned. The full details are in [rework_${id}.md](rework_${id}.md).`, '');
   } else {
@@ -603,7 +604,7 @@ function renderHandoffSection(o, cov, narrative, handoff, heading) {
   o.push('```mermaid');
   o.push('flowchart LR');
   o.push(`  R["05 · Story tests"] --> D{"Issues in the<br/>developed code?"}`);
-  o.push('  D -->|no| A["06 · Audit & PR"]');
+  o.push('  D -->|no| A["06 · Deploy & Monitor"]');
   o.push('  D -->|"yes — automatic hand-off<br/>(issues + suggestions + 02 plan + 04 analysis)"| DEV["03 · Developer<br/>fixes"]');
   o.push('  DEV --> V["04 · Verify"] --> R2["05 · same tests<br/>re-run"]');
   o.push('  R2 --> D');
@@ -648,9 +649,9 @@ function renderReport(cov, narrative, charts, handoff) {
   o.push(`_Generated by 05_additional-test-execution on ${cov.generatedAt.slice(0, 10)} · priority **${cov.priority || 'n/a'}** · ${cov.cases.length} story test cases run on the old and the new code · ${cov.regression.total_existing} existing tests compared._`, '');
 
   if (sc.complete && proceed) {
-    o.push('> [!TIP]', `> **The JIRA story is 100% complete.** Every acceptance criterion (${sc.total}/${sc.total}) is proven by tests that fail on the old code and pass on the new code, and the overall score is ${cov.overall.percent}%. The story proceeds to 06_audit-and-pr.`, '');
+    o.push('> [!TIP]', `> **The JIRA story is 100% complete.** Every acceptance criterion (${sc.total}/${sc.total}) is proven by tests that fail on the old code and pass on the new code, and the overall score is ${cov.overall.percent}%. The story proceeds to 06_deploy-and-monitor.`, '');
   } else if (proceed) {
-    o.push('> [!WARNING]', `> **The JIRA story is ${sc.percent}% complete** (${sc.verified}/${sc.total} acceptance criteria fully verified), but the overall score of ${cov.overall.percent}% clears the ${cov.overall.threshold}% threshold, so it proceeds to 06_audit-and-pr. Read section 1 for the criteria that are not fully proven.`, '');
+    o.push('> [!WARNING]', `> **The JIRA story is ${sc.percent}% complete** (${sc.verified}/${sc.total} acceptance criteria fully verified), but the overall score of ${cov.overall.percent}% clears the ${cov.overall.threshold}% threshold, so it proceeds to 06_deploy-and-monitor. Read section 1 for the criteria that are not fully proven.`, '');
   } else if (sc.complete) {
     o.push('> [!CAUTION]', `> **The JIRA story is 100% complete** — all ${sc.total} acceptance criteria are verified — **but issues remain in the developed code.** ${cov.reasons.map((r) => r.text).join(' ')} Overall score ${cov.overall.percent}% (threshold ${cov.overall.threshold}%). ${passed}`, '');
   } else {

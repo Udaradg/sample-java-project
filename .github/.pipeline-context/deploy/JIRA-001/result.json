@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-10-11T05:18:21.579Z",
+  "story_id": "JIRA-001",
+  "fingerprint": "f4cf2225e76f",
+  "run_id": "745f15",
+  "started_at": "2026-10-11T05:17:34.359Z",
+  "finished_at": "2026-10-11T05:18:14.790Z",
+  "environment_error": {
+    "stage": "prerequisite",
+    "message": "Pre-existing deployment prerequisite missing (not caused by this diff): postgresql-driver — The deployment runs against PostgreSQL, so the packaged application must contain the PostgreSQL JDBC driver (runtime scope in pom.xml).",
+    "output": null
+  },
+  "deployment": "Not Run",
+  "health": "NOT REACHED",
+  "load_test": "Not Run",
+  "next_step": "ENVIRONMENT_BLOCKED",
+  "issues": [],
+  "warnings": [],
+  "budgets": {
+    "$errors": "Errors under load are development issues and go to 03_developer automatically.",
+    "max_server_errors": 0,
+    "max_transport_errors": 0,
+    "max_unexpected_status_rate": 0.01,
+    "$warnings": "Latency and throughput over budget with zero errors are warnings only — they lower the stage-07 score, they are not handed to the developer.",
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "min_rps": 20
+  },
+  "load": null,
+  "smoke": null,
+  "resources": {
+    "peak_cpu": null,
+    "peak_mem": null
+  },
+  "seconds_to_healthy": null,
+  "cleanup": null,
+  "teardown": null,
+  "logs": null,
+  "stages": {
+    "preflight": true,
+    "package": true
+  },
+  "max_rework_rounds": 3
+}

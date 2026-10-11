@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stage-06 load plan — agent-authored",
+  "description": "Written by 06_deploy-and-monitor to .github/.pipeline-context/deploy/<id>/load-plan.json after reading scope.facts.md. Every flow runs once as a smoke check, then all flows run together under load. Budgets come from deploy.json, never from this file.",
+  "type": "object",
+  "required": ["story_id", "fingerprint", "rationale", "flows", "cleanup", "not_load_tested"],
+  "additionalProperties": false,
+  "properties": {
+    "story_id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*-\\d+$" },
+    "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{12}$", "description": "The development diff fingerprint this plan was written for (scope.facts.md)." },
+    "rationale": { "type": "string", "minLength": 20, "description": "Why these flows and weights represent the changed section under realistic load." },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "weight", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+          "description": { "type": "string" },
+          "weight": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Share of the virtual users this flow gets." },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "method", "path", "expect_status"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+                "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+                "path": { "type": "string", "pattern": "^/", "description": "Path only (no scheme/host). May use {{var}} placeholders: run, uniq, or a variable captured by an earlier step." },
+                "query": { "type": "object", "description": "Query parameters; string values may use placeholders." },
+                "body": { "type": "object", "description": "JSON body. Every POST body must contain at least one value starting with {{uniq}} so its rows can be cleaned up." },
+                "auth": { "type": "boolean", "description": "Send HTTP Basic credentials (default true)." },
+                "expect_status": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 100, "maximum": 499 } },
+                "capture": { "type": "object", "description": "name -> gjson path into the response body, e.g. {\"id\": \"id\"}." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cleanup": {
+      "type": "array",
+      "description": "Table/column pairs holding a {{uniq}}-prefixed value written by a POST. Rows whose column starts with this run's prefix are deleted after the run (the database volume is reused).",
+      "items": {
+        "type": "object",
+        "required": ["table", "column"],
+        "additionalProperties": false,
+        "properties": {
+          "table": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,62}$" },
+          "column": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,62}$" }
+        }
+      }
+    },
+    "not_load_tested": {
+      "type": "array",
+      "description": "Changed endpoints deliberately left out of the load plan, each with a reason a reviewer can check.",
+      "items": {
+        "type": "object",
+        "required": ["endpoint", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": { "type": "string", "pattern": "^(GET|POST|PUT|PATCH|DELETE) /" },
+          "reason": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

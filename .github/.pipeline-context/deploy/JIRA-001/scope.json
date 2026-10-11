@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-10-11T05:10:42.730Z",
+  "story_id": "JIRA-001",
+  "title": "Add pagination, sorting and filtering to the employee listing endpoint",
+  "fingerprint": "f4cf2225e76f",
+  "priority": "High",
+  "acceptance_criteria": [
+    "`GET /api/v1/employees` accepts optional query parameters `page` (0-based, default `0`) and `size` (default `20`, capped at `100` — a request for a larger size is clamped, not rejected).",
+    "`GET /api/v1/employees` accepts an optional `sort` query parameter in the form `field,direction` (e.g. `sort=lastName,asc`, `sort=salary,desc`), restricted to real `Employee` fields (`firstName`, `lastName`, `email`, `department`, `salary`, `createdAt`). An unknown field or direction returns `400 Bad Request` with the existing `ErrorResponse` shape (see `GlobalExceptionHandler`), not a 500.",
+    "`GET /api/v1/employees` accepts optional `department` and `active` query parameters that filter the result set when present, and are ignored (no filter applied) when absent.",
+    "The response body changes from a bare JSON array to a page envelope carrying `content` (the list of `EmployeeResponse`), `page`, `size`, `totalElements`, and `totalPages`.",
+    "Calling the endpoint with no query parameters at all still returns HTTP 200 with the first page (default size) rather than erroring — existing manual/API-doc examples keep working, just with a different response shape (see **Risks** below).",
+    "`/api/v1/employees/search` and `/api/v1/employees/high-earners` are unchanged by this story."
+  ],
+  "stage05_gate": {
+    "state": "PROCEED",
+    "ready": true,
+    "report": "docs/agent_output/05-test-gate/test-report_JIRA-001.md"
+  },
+  "plan": {
+    "file": "docs/agent_output/02-story-analysis/plan_JIRA-001.md",
+    "approach": "Replace EmployeeController.getAllEmployees()'s List<EmployeeResponse> return with a page envelope. The controller builds a PageRequest from page (default 0) and size (default 20, clamped to a max of 100), and parses an optional sort=field,direction parameter against a whitelist of the six real Employee fields (firstName, lastName, email, department, salary, createdAt); an unknown field or direction throws an IllegalArgumentException, caught by a new GlobalExceptionHandler handler that returns 400 with the existing ErrorResponse shape instead of falling through to the generic 500 handler. EmployeeRepository is extended with JpaSpecificationExecutor<Employee> (no new dependency -- already on the spring-data-jpa classpath) so EmployeeService.getAllEmployees(Pageable, ...) can call findAll(Specification, Pageable) with a Specification that adds a department-equals predicate only when department is supplied and an active-equals predicate only when active is supplied. A new PageResponse<T> DTO (content, page, size, totalElements, totalPages) is introduced; the controller maps the returned Page<Employee> through the existing EmployeeMapper.toResponse and wraps it in PageResponse.",
+    "affected_files": [
+      "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+      "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+      "src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java",
+      "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+      "src/main/java/com/example/migrationdemo/dto/PageResponse.java"
+    ]
+  },
+  "diff": {
+    "file": "docs/agent_output/03-development/dev_JIRA-001.diff",
+    "files": [
+      {
+        "path": "src/main/java/com/example/migrationdemo/controller/EmployeeController.java",
+        "status": "modified",
+        "added": 46,
+        "removed": 2
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/dto/PageResponse.java",
+        "status": "added",
+        "added": 64,
+        "removed": 0
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java",
+        "status": "modified",
+        "added": 29,
+        "removed": 0
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/repository/EmployeeRepository.java",
+        "status": "modified",
+        "added": 2,
+        "removed": 1
+      },
+      {
+        "path": "src/main/java/com/example/migrationdemo/service/EmployeeService.java",
+        "status": "modified",
+        "added": 38,
+        "removed": 0
+      },
+      {
+        "path": "src/test/java/com/example/migrationdemo/controller/EmployeeControllerTest.java",
+        "status": "modified",
+        "added": 10,
+        "removed": 1
+      }
+    ],
+    "infrastructure_files": []
+  },
+  "endpoints": [
+    {
+      "verb": "POST",
+      "path": "/api/v1/employees",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "RequestBody:request"
+      ]
+    },
+    {
+      "verb": "GET",
+      "path": "/api/v1/employees",
+      "changed": true,
+      "isNew": false,
+      "params": [
+        "RequestParam:page?",
+        "RequestParam:size?",
+        "RequestParam:sort?",
+        "RequestParam:department?",
+        "RequestParam:active?"
+      ]
+    },
+    {
+      "verb": "GET",
+      "path": "/api/v1/employees/{id}",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "PathVariable:id"
+      ]
+    },
+    {
+      "verb": "PUT",
+      "path": "/api/v1/employees/{id}",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "PathVariable:id",
+        "RequestBody:request"
+      ]
+    },
+    {
+      "verb": "DELETE",
+      "path": "/api/v1/employees/{id}",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "PathVariable:id"
+      ]
+    },
+    {
+      "verb": "GET",
+      "path": "/api/v1/employees/search",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "RequestParam:department"
+      ]
+    },
+    {
+      "verb": "GET",
+      "path": "/api/v1/employees/high-earners",
+      "changed": false,
+      "isNew": false,
+      "params": [
+        "RequestParam:salary"
+      ]
+    }
+  ],
+  "endpoints_source": ".github/.pipeline-context/test-exec/JIRA-001/scope.json",
+  "endpoints_stale": false,
+  "deployment": {
+    "base_url_host": "http://localhost:18080",
+    "health": "/actuator/health",
+    "postgres_volume": "sample-java-project_postgres_data",
+    "auth": "HTTP Basic (demo) is sent unless a step sets \"auth\": false"
+  },
+  "load": {
+    "total_vus": 20,
+    "ramp_up_seconds": 15,
+    "steady_seconds": 60,
+    "ramp_down_seconds": 10
+  },
+  "budgets": {
+    "$errors": "Errors under load are development issues and go to 03_developer automatically.",
+    "max_server_errors": 0,
+    "max_transport_errors": 0,
+    "max_unexpected_status_rate": 0.01,
+    "$warnings": "Latency and throughput over budget with zero errors are warnings only — they lower the stage-07 score, they are not handed to the developer.",
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "min_rps": 20
+  },
+  "rework": null,
+  "shared_rounds_used": 2,
+  "max_rework_rounds": 3
+}

@@ -56,7 +56,8 @@ only when named.
    acceptance criterion not met, or 04 found behaviour changed outside the plan, **write no test
    cases** — hand the story straight back to `03_developer`. Story tests are written once the fixed
    code passes triage.
-2. **Re-verification after a hand-off.** When a matrix and tests already exist from an earlier round,
+2. **Re-verification after a hand-off.** When a matrix and tests already exist from an earlier round
+   (including after a stage-06 deployment hand-off fixed by `03_developer`),
    **reuse them exactly** — do not add, remove or rewrite test cases. `validate-matrix.js` enforces
    this lock. Only if a test itself is wrong (wrong URL, field, seed arithmetic — not the product) may
    you change it, with `--allow-test-changes "<reason>"`; the reason is printed in the report.
@@ -175,7 +176,8 @@ The test report states explicitly that these details were passed to `03_develope
 
 `03_developer` fixes the code (`create-worktree.js --rework`), 04 re-checks it, and you re-run with
 the same tests. A diff that passes closes the hand-off automatically. After
-`max_rework_rounds` (3) the next hand-off is **`Escalated`** instead of assigned — the automatic loop
+`max_rework_rounds` (3 — counted together with stage-06 deployment hand-offs) the next hand-off is
+**`Escalated`** instead of assigned — the automatic loop
 stops and a human decides (revise the plan, set `Assigned` for one more round, or `Accepted` to
 continue to 06 as it is).
 

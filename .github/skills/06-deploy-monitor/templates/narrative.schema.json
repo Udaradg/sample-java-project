@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stage-06 narrative — agent-authored",
+  "description": "Written by 06_deploy-and-monitor to .github/.pipeline-context/deploy/<id>/narrative.json after reading result.json. Explains the measured result; never changes it. Every DEP issue needs at least one suggestion whose refs name it — the renderer attaches suggestions to the developer hand-off.",
+  "type": "object",
+  "required": ["story_id", "fingerprint", "summary", "findings", "suggestions", "residual_risks"],
+  "additionalProperties": false,
+  "properties": {
+    "story_id": { "type": "string" },
+    "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+    "summary": { "type": "string", "minLength": 20, "description": "Plain-language outcome for a reviewer: did it deploy, stay healthy, survive load — and what went wrong if not." },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "refs"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 10 },
+          "refs": { "type": "array", "items": { "type": "string", "pattern": "^(DEP|W)-\\d{2}$" } }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "description": "Concrete fixes for 03_developer, within the approved plan. Root cause first — read the log sample and the diff.",
+      "items": {
+        "type": "object",
+        "required": ["priority", "action", "refs"],
+        "additionalProperties": false,
+        "properties": {
+          "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+          "action": { "type": "string", "minLength": 10 },
+          "refs": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^DEP-\\d{2}$" } }
+        }
+      }
+    },
+    "residual_risks": { "type": "array", "items": { "type": "string" }, "description": "What this local run cannot show (e.g. production sizing, network latency, data volume)." }
+  }
+}

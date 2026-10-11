@@ -6,8 +6,8 @@
  * lives under .github/.pipeline-context/test-exec/<id>/ (working data) and
  * docs/agent_output/05-test-gate/ (deliverables).
  *
- * Other skills reuse this module the same way 06a reuses 00-jira-story-register: 05b–05g for paths
- * and helpers, 06a for the review gate (`reviewGateFor`), so "may this story leave stage 05?" has
+ * Other skills reuse this module the same way 07a reuses 00-jira-story-register: 05b–05g for paths
+ * and helpers, 06 and 07a for the review gate (`reviewGateFor`), so "may this story leave stage 05?" has
  * exactly one answer in the whole pipeline.
  */
 'use strict';
@@ -42,6 +42,7 @@ const PATHS = {
   OUT_DIR: path.join(DOCS_DIR, '05-test-gate'),
   CHARTS_DIR: path.join(DOCS_DIR, '05-test-gate', 'charts'),
   OUT_README: path.join(DOCS_DIR, '05-test-gate', 'README.md'),
+  DEPLOY_OUT_DIR: path.join(DOCS_DIR, '06-deploy'),
   ANALYSIS_WORK_DIR: path.join(DATA_DIR, 'analysis'),
   VERIFY_WORK_DIR: path.join(DATA_DIR, 'verify'),
   SCORING_FILE: path.join(SKILLS_DIR, '05g-coverage-reporter', 'scoring.json'),
@@ -524,6 +525,12 @@ function readRework(id) {
   return parsed ? { ...parsed, file: rel(file) } : null;
 }
 
+/** Round of the stage-06 (deploy) hand-off, 0 if none — both stages share max_rework_rounds. */
+function deployReworkRound(id) {
+  const parsed = parseRework(readText(path.join(PATHS.DEPLOY_OUT_DIR, `rework_${id}.md`)));
+  return parsed && parsed.round ? parsed.round : 0;
+}
+
 function normalizeGate(value) {
   if (!value) return null;
   if (/Passed/i.test(value)) return 'Passed';
@@ -532,8 +539,8 @@ function normalizeGate(value) {
 }
 
 /**
- * The single answer to "may this story leave stage 05?". Used by 05g (render), 03 (rework workload)
- * and 06a (arbitration readiness):
+ * The single answer to "may this story leave stage 05?". Used by 05g (render), 03 (rework workload),
+ * 06 (deploy workload) and 07a (arbitration readiness):
  *   PROCEED          report says PROCEED_TO_AUDIT                                 -> ready
  *   REWORK_ASSIGNED  rework needed; hand-off Status Assigned (automatic)           -> 03_developer's turn
  *   ESCALATED        the automatic loop hit max_rework_rounds                      -> a human decides
@@ -571,7 +578,7 @@ function reviewGateFor(id) {
   if (!rework || rework.fingerprint !== reportFingerprint) {
     return { ...facts, ready: false, state: 'REWORK_ASSIGNED', reason: 'rework needed — the developer hand-off is being written for this diff' };
   }
-  if (rework.status === 'Accepted') return { ...facts, ready: true, state: 'ACCEPTED_AS_IS', reason: 'a human accepted the escalated story as it is — it proceeds to 06' };
+  if (rework.status === 'Accepted') return { ...facts, ready: true, state: 'ACCEPTED_AS_IS', reason: 'a human accepted the escalated story as it is — it proceeds to 06_deploy-and-monitor' };
   if (rework.status === 'Escalated') return { ...facts, ready: false, state: 'ESCALATED', reason: `the automatic rework loop reached round ${rework.round} — a human must revise the plan or set Status in ${rework.file} to Accepted` };
   return { ...facts, ready: false, state: 'REWORK_ASSIGNED', reason: `handed to 03_developer automatically (round ${rework.round || 1}) — see ${rework.file}` };
 }
@@ -655,6 +662,7 @@ module.exports = {
   validateSchema,
   parseRework,
   readRework,
+  deployReworkRound,
   reviewGateFor,
   parseArgs,
   pad,

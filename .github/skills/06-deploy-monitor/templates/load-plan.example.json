@@ -1,0 +1,53 @@
+{
+  "story_id": "JIRA-001",
+  "fingerprint": "0123456789ab",
+  "rationale": "JIRA-001 changes GET /api/v1/employees to page in the database, so the listing flow carries most of the load with and without filters. A CRUD flow exercises the unchanged write endpoints against PostgreSQL so a regression in the shared service or mapper shows up under concurrency.",
+  "flows": [
+    {
+      "name": "list_employees",
+      "description": "Paged listing, the changed endpoint",
+      "weight": 6,
+      "steps": [
+        { "name": "first_page", "method": "GET", "path": "/api/v1/employees", "query": { "page": "0", "size": "20" }, "expect_status": [200] },
+        { "name": "filtered_sorted", "method": "GET", "path": "/api/v1/employees", "query": { "department": "Technology", "sort": "lastName,asc", "size": "10" }, "expect_status": [200] }
+      ]
+    },
+    {
+      "name": "employee_crud",
+      "description": "Create, read, update and delete one employee this run owns",
+      "weight": 3,
+      "steps": [
+        {
+          "name": "create",
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "body": { "employeeNumber": "{{uniq}}", "firstName": "Load", "lastName": "Test", "email": "{{uniq}}@loadtest.local", "department": "Load", "salary": 50000 },
+          "expect_status": [201],
+          "capture": { "id": "id" }
+        },
+        { "name": "read", "method": "GET", "path": "/api/v1/employees/{{id}}", "expect_status": [200] },
+        {
+          "name": "update",
+          "method": "PUT",
+          "path": "/api/v1/employees/{{id}}",
+          "body": { "firstName": "Load", "lastName": "Updated", "email": "{{uniq}}@loadtest.local", "department": "Load", "salary": 51000 },
+          "expect_status": [200]
+        },
+        { "name": "delete", "method": "DELETE", "path": "/api/v1/employees/{{id}}", "expect_status": [204] }
+      ]
+    },
+    {
+      "name": "unauthenticated",
+      "description": "The changed endpoint still requires authentication under load",
+      "weight": 1,
+      "steps": [
+        { "name": "list_without_auth", "method": "GET", "path": "/api/v1/employees", "auth": false, "expect_status": [401] }
+      ]
+    }
+  ],
+  "cleanup": [
+    { "table": "employees", "column": "employee_number" },
+    { "table": "employees", "column": "email" }
+  ],
+  "not_load_tested": []
+}

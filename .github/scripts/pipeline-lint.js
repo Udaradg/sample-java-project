@@ -23,7 +23,8 @@ const requiredDirectories = [
   'docs/agent_output/03-development',
   'docs/agent_output/04-verify',
   'docs/agent_output/05-test-gate',
-  'docs/agent_output/06-ship',
+  'docs/agent_output/06-deploy',
+  'docs/agent_output/07-ship',
 ];
 
 for (const directory of requiredDirectories) {
@@ -36,7 +37,8 @@ for (const name of [
   '03_developer',
   '04_existing-app-test-agent',
   '05_additional-test-execution',
-  '06_audit-and-pr',
+  '06_deploy-and-monitor',
+  '07_audit-and-pr',
 ]) {
   requireText(`.github/agents/${name}.agent.md`, 'agents: []');
 }
@@ -50,10 +52,35 @@ requireText('.github/agents/05_additional-test-execution.agent.md', 'no human ap
 requireText('.github/agents/05_additional-test-execution.agent.md', 'TRIAGE: ISSUES FOUND');
 requireText('.github/skills/05a-test-scope-planner/scripts/validate-matrix.js', 'locked_tests_fingerprint');
 requireText('.github/skills/03-developer/scripts/lib/developer.js', "rework.status !== 'Assigned'");
-requireText('.github/agents/06_audit-and-pr.agent.md', "the rendered verdict's Decision is exactly `Cleared`");
+requireText('.github/agents/07_audit-and-pr.agent.md', "the rendered verdict's Decision is exactly `Cleared`");
 requireText('.github/skills/05a-test-scope-planner/scripts/lib/test-context.js', "const STEP_ELIGIBLE_STATUSES = ['Compiled', 'Compile Failed'];");
-requireText('.github/skills/06a-merge-arbiter/scripts/lib/arbiter.js', 'testExec.reviewGateFor(id)');
+requireText('.github/skills/07a-merge-arbiter/scripts/lib/arbiter.js', 'testExec.reviewGateFor(id)');
+requireText('.github/skills/07a-merge-arbiter/scripts/lib/arbiter.js', 'deploy.deployGateFor(id)');
+requireText('.github/skills/07a-merge-arbiter/scripts/compute-score.js', 'deployment_failed_blocks');
 requireText('.github/skills/03-developer/scripts/create-worktree.js', 'pendingRework(plan.id)');
+requireText('.github/skills/03-developer/scripts/lib/developer.js', 'DEPLOY_REWORK_DIR');
+requireText('.github/skills/05g-coverage-reporter/scripts/render-report.js', 'ctx.deployReworkRound(id)');
+requireText('.github/agents/06_deploy-and-monitor.agent.md', 'no human approval');
+requireText('.github/agents/06_deploy-and-monitor.agent.md', 'ENVIRONMENT_BLOCKED');
+requireText('.github/skills/06-deploy-monitor/scripts/run-deploy.js', 'ctx.createWorktree(change.id, \'deploy\')');
+requireText('.github/skills/06-deploy-monitor/scripts/run-deploy.js', "state.compose(['down', '--remove-orphans'");
+forbidText('.github/skills/06-deploy-monitor/scripts/run-deploy.js', "'down', '-v'");
+requireText('.github/skills/06-deploy-monitor/SKILL.md', 'name: 06-deploy-monitor');
+requireText('.claude/skills/06-deploy-monitor/SKILL.md', 'name: 06-deploy-monitor');
+requireText('.claude/agents/06-deploy-and-monitor.md', 'name: 06-deploy-and-monitor');
+requireText('.claude/agents/07-audit-and-pr.md', 'name: 07-audit-and-pr');
+for (const skill of ['07a-merge-arbiter', '07b-scribe']) {
+  requireText(`.github/skills/${skill}/SKILL.md`, `name: ${skill}`);
+  requireText(`.claude/skills/${skill}/SKILL.md`, `name: ${skill}`);
+}
+for (const stale of ['06a-merge-arbiter', '06b-scribe', '06_audit-and-pr', '06-ship']) {
+  for (const file of ['.github/README.md', '.github/pipeline-contract.md', '.github/agents/00_pipeline-conductor.agent.md', '.github/agents/07_audit-and-pr.agent.md']) {
+    forbidText(file, stale);
+  }
+}
+for (const stale of ['.github/skills/06a-merge-arbiter', '.github/skills/06b-scribe', '.github/agents/06_audit-and-pr.agent.md', 'docs/agent_output/06-ship']) {
+  if (fs.existsSync(path.join(repoRoot, stale))) failures.push(`stale path ${stale}`);
+}
 for (const skill of ['05a-test-scope-planner', '05b-test-executor', '05c-functional-tester', '05d-security-tester', '05e-performance-tester', '05f-reliability-tester', '05g-coverage-reporter']) {
   requireText(`.github/skills/${skill}/SKILL.md`, `name: ${skill}`);
   requireText(`.github/skills/${skill}/reference.md`, '#');
@@ -64,16 +91,28 @@ for (const stale of ['05a-qa-runner', '05b-build-gatekeeper']) {
   forbidText('.github/agents/05_additional-test-execution.agent.md', stale);
   forbidText('.github/README.md', stale);
 }
-requireText('.github/skills/06a-merge-arbiter/scripts/render-verdict.js', "a.override.decision === 'Blocked'");
-requireText('.github/skills/06a-merge-arbiter/scripts/render-verdict.js', "score.computedDecision !== 'Cleared'");
+requireText('.github/skills/07a-merge-arbiter/scripts/render-verdict.js', "a.override.decision === 'Blocked'");
+requireText('.github/skills/07a-merge-arbiter/scripts/render-verdict.js', "score.computedDecision !== 'Cleared'");
 forbidText('docs/agent_output/04-verify/README.md', '../fixes/');
 forbidText('docs/agent_output/04-verify/README.md', 'verification-layer');
 
 try {
-  JSON.parse(read('.github/skills/06a-merge-arbiter/scoring.json'));
-  JSON.parse(read('.github/skills/06a-merge-arbiter/templates/arbitration.schema.json'));
+  JSON.parse(read('.github/skills/07a-merge-arbiter/scoring.json'));
+  JSON.parse(read('.github/skills/07a-merge-arbiter/templates/arbitration.schema.json'));
 } catch (error) {
   failures.push(`invalid merge-arbiter JSON: ${error.message}`);
+}
+
+try {
+  for (const file of [
+    '.github/skills/06-deploy-monitor/deploy.json',
+    '.github/skills/06-deploy-monitor/templates/load-plan.schema.json',
+    '.github/skills/06-deploy-monitor/templates/load-plan.example.json',
+    '.github/skills/06-deploy-monitor/templates/narrative.schema.json',
+    '.github/skills/06-deploy-monitor/templates/narrative.example.json',
+  ]) JSON.parse(read(file));
+} catch (error) {
+  failures.push(`invalid stage-06 JSON: ${error.message}`);
 }
 
 try {

@@ -59,20 +59,23 @@ Zero dependencies, no `npm install`.
 ## Default behaviour
 
 With no argument, process every plan whose `Status` is `Approved` and that has no development
-report yet, plus every story that stage 05 has handed back (`rework_<id>.md` Status `Assigned`).
+report yet, plus every story that stage 05 or 06 has handed back (`rework_<id>.md` Status `Assigned`).
 Narrow to one story only when named.
 
-## Rework mode (automatic hand-off from stage 05)
+## Rework mode (automatic hand-off from stage 05 or 06)
 
 When stage 05 finds issues in the developed code it writes `docs/agent_output/05-test-gate/rework_<id>.md`
-(human-readable) and `.github/.pipeline-context/test-exec/<id>/handoff.json` (machine-readable) and
-sets `Status: Assigned` — **no human approval**. `list-workload.js` shows the story as `REWORK rN`.
+(human-readable) and `.github/.pipeline-context/test-exec/<id>/handoff.json` (machine-readable).
+When stage 06 finds runtime errors in the deployed code it writes
+`docs/agent_output/06-deploy/rework_<id>.md` and `.github/.pipeline-context/deploy/<id>/handoff.json`.
+Both set `Status: Assigned` — **no human approval** — and share one round counter.
+`list-workload.js` shows the story as `REWORK rN`.
 
 The hand-off contains everything needed for one fix pass:
 
 | Section | Use it for |
 |---|---|
-| 2 · Issues to fix (`ISS-01`, …) | what is wrong — evidence, failing test, related AC/gap, suggested fix |
+| 2 · Issues to fix (`ISS-01`/`DEP-01`, …) | what is wrong — evidence, failing test or request, log sample, related AC/gap, suggested fix |
 | 3 · 02_story-analyst plan | the scope and approach you must stay within |
 | 4 · 04_existing-app-test-agent analysis | acceptance/edge-case/behavior findings and how stage 05 settled the gaps |
 | 5 · 05 suggestions | prioritized fix suggestions (guidance, not scope) |
@@ -82,16 +85,16 @@ The hand-off contains everything needed for one fix pass:
 node scripts/create-worktree.js --story JIRA-001 --rework   # current diff re-applied, issues listed
 # fix the issues inside the worktree (plan scope; suggestions as guidance)
 node scripts/finalize-change.js --story JIRA-001            # records the rework round in result.json
-# dev-notes.json: reworkItemsAddressed = one entry per ISS id
-node scripts/render-dev-report.js --story JIRA-001          # dev report shows the round and each ISS
+# dev-notes.json: reworkItemsAddressed = one entry per ISS/DEP id
+node scripts/render-dev-report.js --story JIRA-001          # dev report shows the round and each item
 ```
 
 Do **not** write new unit tests for the rework — stage 05 re-runs its own (locked) tests on the fix.
 Update an existing test only when the hand-off marks it stale.
 
 `create-worktree.js --rework` refuses when the hand-off is not `Assigned` or was raised against an
-older diff. The fingerprint is sha256 of the LF-normalized diff (first 12 hex) — the same value stage
-05 computes. `finalize-change.js` marks new untracked files intent-to-add so they are part of the diff.
+older diff. The fingerprint is sha256 of the LF-normalized diff (first 12 hex) — the same value stages
+05 and 06 compute. `finalize-change.js` marks new untracked files intent-to-add so they are part of the diff.
 
 ## Constraints
 

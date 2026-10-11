@@ -1,0 +1,32 @@
+# Stage-06 local deployment. Every value comes from run-deploy.js (deploy.json) through the environment.
+services:
+  postgres:
+    image: ${DEPLOY_PG_IMAGE}
+    environment:
+      POSTGRES_DB: ${DEPLOY_PG_DB}
+      POSTGRES_USER: ${DEPLOY_PG_USER}
+      POSTGRES_PASSWORD: ${DEPLOY_PG_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DEPLOY_PG_USER} -d ${DEPLOY_PG_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    image: ${DEPLOY_APP_IMAGE}
+    restart: "no"
+    environment:
+      DB_URL: jdbc:h2:mem:employee_db;DB_CLOSE_DELAY=-1
+      DB_USERNAME: sa
+      DB_PASSWORD: ""
+    ports:
+      - "127.0.0.1:${DEPLOY_HOST_PORT}:${DEPLOY_APP_PORT}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    name: ${DEPLOY_PG_VOLUME}

@@ -237,7 +237,7 @@ test dependency, so all three reason over the diff, the pre-change source, and t
 materialized inside a throwaway \`git worktree\`.
 
 Reports land here as \`acceptance_<id>.md\`, \`edgecase_<id>.md\`, \`behavior_<id>.md\`. The **merge
-arbiter** (Phase C step 3) reads all three; none of them alone decides whether a change ships.
+arbiter** (stage 07) reads all three; none of them alone decides whether a change ships.
 
 `;
 }

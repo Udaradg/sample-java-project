@@ -1,0 +1,75 @@
+{
+  "$comment": "Stage-06 deployment, monitoring and load-test policy — externalized and auditable. Edit budgets and settings here, never in the scripts. max_rework_rounds is shared with stage 05 and read from 05g-coverage-reporter/scoring.json.",
+  "docker": {
+    "host_port": 18080,
+    "app_internal_port": 8080,
+    "image_prefix": "pipeline-deploy",
+    "project_prefix": "pipeline-deploy",
+    "postgres": {
+      "image": "postgres:16",
+      "$volume": "Reused across runs — the same named volume the repository's docker-compose.yml creates. Load-test rows are deleted after every run.",
+      "volume": "sample-java-project_postgres_data",
+      "database": "employee_db",
+      "username": "postgres",
+      "password": "postgres"
+    },
+    "k6_image": "grafana/k6:0.54.0"
+  },
+  "app": {
+    "health_path": "/actuator/health",
+    "$credentials": "The demo in-memory user from SecurityConfig — local deployment only.",
+    "username": "demo",
+    "password": "demo123"
+  },
+  "timeouts": {
+    "maven_package_minutes": 15,
+    "image_build_minutes": 10,
+    "startup_seconds": 240,
+    "k6_extra_seconds": 120
+  },
+  "monitor": {
+    "$comment": "Health is polled during the monitoring window and throughout the load test; logs are scanned for the whole run.",
+    "window_seconds": 60,
+    "health_poll_seconds": 5
+  },
+  "load": {
+    "total_vus": 20,
+    "ramp_up_seconds": 15,
+    "steady_seconds": 60,
+    "ramp_down_seconds": 10
+  },
+  "budgets": {
+    "$errors": "Errors under load are development issues and go to 03_developer automatically.",
+    "max_server_errors": 0,
+    "max_transport_errors": 0,
+    "max_unexpected_status_rate": 0.01,
+    "$warnings": "Latency and throughput over budget with zero errors are warnings only — they lower the stage-07 score, they are not handed to the developer.",
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "min_rps": 20
+  },
+  "jar_prerequisites": [
+    {
+      "id": "postgresql-driver",
+      "entry_pattern": "^BOOT-INF/lib/postgresql-[^/]+\\.jar$",
+      "why": "The deployment runs against PostgreSQL, so the packaged application must contain the PostgreSQL JDBC driver (runtime scope in pom.xml)."
+    }
+  ],
+  "log_rules": [
+    { "id": "fatal", "severity": "critical", "pattern": "APPLICATION FAILED TO START|OutOfMemoryError|StackOverflowError" },
+    { "id": "error-level", "severity": "high", "pattern": "\\bERROR\\b" },
+    { "id": "exception", "severity": "high", "pattern": "^(?:Caused by: )?(?:[a-z][\\w$]*\\.)+[A-Z][\\w$]*(?:Exception|Error)(?::|\\s*$)" }
+  ],
+  "environment_error_patterns": [
+    "Cannot connect to the Docker daemon",
+    "failed to connect to the docker API",
+    "error during connect",
+    "pull access denied",
+    "failed to resolve source metadata",
+    "TLS handshake timeout",
+    "no such host",
+    "port is already allocated",
+    "dependency failed to start",
+    "No space left on device"
+  ]
+}
