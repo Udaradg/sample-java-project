@@ -1,0 +1,598 @@
+diff --git a/harness2/_winsupport.py b/harness2/_winsupport.py
+new file mode 100644
+index 0000000..7b70da8
+--- /dev/null
++++ b/harness2/_winsupport.py
+@@ -0,0 +1,174 @@
++# Copyright 2026 The Harness2 Authors
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     https://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++"""Windows support: file locks, process checks and UTF-8 mode.
++
++Upstream targets POSIX only. On POSIX every helper here behaves exactly as the code it
++replaces; on Windows it uses the native equivalent.
++"""
++
++from __future__ import annotations
++
++import os
++import subprocess
++import sys
++import time
++from contextlib import contextmanager
++from typing import IO, Iterator
++
++IS_WINDOWS = os.name == "nt"
++
++# CreateProcess limits a whole command line to 32,767 characters, so long system prompts
++# must travel on stdin instead of as a `--append-system-prompt` argument.
++WINDOWS_ARG_MAX = 24_000
++
++
++@contextmanager
++def exclusive_lock(handle: IO) -> Iterator[None]:
++    """Hold an exclusive lock on an open file (flock on POSIX, msvcrt.locking on Windows)."""
++    if not IS_WINDOWS:
++        import fcntl
++
++        fcntl.flock(handle, fcntl.LOCK_EX)
++        try:
++            yield
++        finally:
++            fcntl.flock(handle, fcntl.LOCK_UN)
++        return
++
++    import msvcrt
++
++    fd = handle.fileno()
++    while True:
++        try:
++            os.lseek(fd, 0, os.SEEK_SET)
++            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
++            break
++        except OSError:
++            time.sleep(0.05)
++    try:
++        yield
++    finally:
++        os.lseek(fd, 0, os.SEEK_SET)
++        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
++
++
++def resolve_argv(argv: list[str]) -> list[str]:
++    """Resolve the program to its full path, so Windows can start .cmd wrappers (npm's
++    claude.cmd); CreateProcess alone only finds .exe files on PATH."""
++    import shutil
++
++    return [shutil.which(argv[0]) or argv[0], *argv[1:]]
++
++
++def pid_alive(pid: int) -> bool:
++    """Whether a process exists. Never signals it (os.kill(pid, 0) sends Ctrl-C on Windows)."""
++    if not IS_WINDOWS:
++        try:
++            os.kill(pid, 0)
++        except ProcessLookupError:
++            return False
++        except PermissionError:
++            return True
++        return True
++
++    import ctypes
++    from ctypes import wintypes
++
++    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
++    kernel32.OpenProcess.restype = wintypes.HANDLE
++    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
++    kernel32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
++    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
++    process_query_limited_information = 0x1000
++    still_active = 259
++    handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
++    if not handle:
++        # Access denied still means the process exists.
++        return ctypes.get_last_error() == 5
++    try:
++        code = wintypes.DWORD()
++        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
++            return True
++        return code.value == still_active
++    finally:
++        kernel32.CloseHandle(handle)
++
++
++def stop_tree(pid: int) -> bool:
++    """Windows only: end a run and the agent processes it started. Returns False if gone.
++
++    Windows has no SIGINT for another console's process, so this is a hard stop. Rerunning
++    `harness2 run` resumes from the last finished step, as it does after any interruption.
++    """
++    result = subprocess.run(
++        ["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True
++    )
++    return result.returncode == 0
++
++
++def run_tree(*popenargs, input=None, timeout=None, check=False, capture_output=False, **kwargs):
++    """`subprocess.run`, except that on Windows a timeout ends the whole process tree.
++
++    subprocess.run kills only the direct child. On Windows an agent CLI started through a
++    .cmd wrapper, or the tools it launched, would keep running (and spending) after the
++    timeout, and keep files in the workspace locked.
++    """
++    if not IS_WINDOWS:
++        return subprocess.run(
++            *popenargs,
++            input=input,
++            timeout=timeout,
++            check=check,
++            capture_output=capture_output,
++            **kwargs,
++        )
++    if input is not None:
++        kwargs["stdin"] = subprocess.PIPE
++    if capture_output:
++        kwargs["stdout"] = subprocess.PIPE
++        kwargs["stderr"] = subprocess.PIPE
++    with subprocess.Popen(*popenargs, **kwargs) as process:
++        try:
++            stdout, stderr = process.communicate(input, timeout=timeout)
++        except subprocess.TimeoutExpired as exc:
++            stop_tree(process.pid)
++            exc.stdout, exc.stderr = process.communicate()
++            raise
++        except BaseException:
++            stop_tree(process.pid)
++            raise
++        code = process.poll()
++    if check and code:
++        raise subprocess.CalledProcessError(code, process.args, output=stdout, stderr=stderr)
++    return subprocess.CompletedProcess(process.args, code, stdout, stderr)
++
++
++def reexec_in_utf8_mode(argv: list[str]) -> int | None:
++    """On Windows, rerun this command in Python's UTF-8 mode and return its exit code.
++
++    Without it, files and subprocess output are read and written in the ANSI code page
++    (cp1252), which corrupts patches and trajectories that contain non-ASCII text.
++    Returns None when no rerun is needed.
++    """
++    if not IS_WINDOWS or sys.flags.utf8_mode:
++        return None
++    env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
++    child = subprocess.Popen([sys.executable, "-X", "utf8", "-m", "harness2", *argv], env=env)
++    while True:
++        try:
++            return child.wait()
++        except KeyboardInterrupt:
++            # The child shares the console and gets the same Ctrl-C; wait for it to finish.
++            continue
+diff --git a/harness2/cli/_common.py b/harness2/cli/_common.py
+index c948c96..a863413 100644
+--- a/harness2/cli/_common.py
++++ b/harness2/cli/_common.py
+@@ -137,13 +137,11 @@ def run_process(run_dir: Path) -> dict | None:
+     except ValueError:
+         path.unlink(missing_ok=True)
+         return None
+-    try:
+-        os.kill(record["pid"], 0)
+-    except ProcessLookupError:
++    from .._winsupport import pid_alive
++
++    if not pid_alive(record["pid"]):
+         path.unlink(missing_ok=True)
+         return None
+-    except PermissionError:
+-        pass
+     return record
+ 
+ 
+diff --git a/harness2/cli/eval.py b/harness2/cli/eval.py
+index 82c3073..e0a9ce5 100644
+--- a/harness2/cli/eval.py
++++ b/harness2/cli/eval.py
+@@ -124,8 +124,14 @@ def run(args, ctx) -> int:
+     record = C.load_run(root)
+     allowed = set(adapter.tasks(args.split))
+     wanted = set(_csv(args.only_tasks))
++    stream_tasks = [task for _, task in record["stream"]]
++    # Held-out fix: with --split, also evaluate that split's tasks the run did not train on
++    # (otherwise `run --split train` + `eval --split test` compares nothing).
++    held_out = sorted(allowed - set(stream_tasks)) if args.split != "all" else []
+     tasks = [
+-        task for _, task in record["stream"] if task in allowed and (not wanted or task in wanted)
++        task
++        for task in [*stream_tasks, *held_out]
++        if task in allowed and (not wanted or task in wanted)
+     ]
+     missing = wanted - set(tasks)
+     if missing:
+diff --git a/harness2/cli/init.py b/harness2/cli/init.py
+index b39aeeb..9a026bc 100644
+--- a/harness2/cli/init.py
++++ b/harness2/cli/init.py
+@@ -25,6 +25,7 @@ import subprocess
+ import sys
+ from pathlib import Path
+ 
++from .._winsupport import resolve_argv
+ from .. import settings as S
+ from ..core import tree as HT
+ 
+@@ -304,6 +305,7 @@ LOGIN_CHECKS = {
+ 
+ def _quiet(argv: list[str]) -> bool:
+     try:
++        argv = resolve_argv(argv)  # Windows support
+         return subprocess.run(argv, capture_output=True, timeout=20).returncode == 0
+     except (OSError, subprocess.TimeoutExpired):
+         return False
+diff --git a/harness2/cli/login.py b/harness2/cli/login.py
+index 3cc3936..92e5703 100644
+--- a/harness2/cli/login.py
++++ b/harness2/cli/login.py
+@@ -27,6 +27,7 @@ import shutil
+ import subprocess
+ import sys
+ 
++from .._winsupport import resolve_argv
+ from .. import providers
+ 
+ 
+@@ -66,7 +67,7 @@ def run(args, ctx) -> int:
+     )
+     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "CODEX_API_KEY")}
+     subprocess.run(
+-        ["codex", "login", *(["--device-auth"] if args.device else [])],
++        resolve_argv(["codex", "login", *(["--device-auth"] if args.device else [])]),
+         env={**env, "CODEX_HOME": str(home)},
+     )
+     if not providers.codex_logged_in(home):
+@@ -97,6 +98,7 @@ def _status(home) -> list[dict]:
+ 
+ def _ok(argv: list[str]) -> bool:
+     try:
++        argv = resolve_argv(argv)  # Windows support
+         return subprocess.run(argv, capture_output=True, timeout=20).returncode == 0
+     except (OSError, subprocess.TimeoutExpired):
+         return False
+diff --git a/harness2/cli/main.py b/harness2/cli/main.py
+index 400c023..50c0340 100644
+--- a/harness2/cli/main.py
++++ b/harness2/cli/main.py
+@@ -95,6 +95,11 @@ def main(argv: list[str] | None = None) -> int:
+             else:
+                 break
+         argv.insert(index, alias)
++    from .._winsupport import reexec_in_utf8_mode
++
++    code = reexec_in_utf8_mode(argv)
++    if code is not None:
++        return code
+     args = build_parser().parse_args(argv)
+     args.argv = argv
+     ctx = Context(args, getattr(args._module, "FLAGS", {}))
+diff --git a/harness2/cli/stop.py b/harness2/cli/stop.py
+index 4490d0f..f0fb560 100644
+--- a/harness2/cli/stop.py
++++ b/harness2/cli/stop.py
+@@ -19,6 +19,7 @@ from __future__ import annotations
+ import os
+ import signal
+ 
++from .._winsupport import IS_WINDOWS, stop_tree
+ from . import _common as C
+ 
+ 
+@@ -33,16 +34,21 @@ def run(args, ctx) -> int:
+     process = C.run_process(root)
+     if process is not None:
+         pid = process["pid"]
+-        try:
+-            # A detached run leads its own process group, so the agent CLIs it started stop
+-            # with it. Otherwise the group can include whatever launched the run (a shell, an
+-            # agent), so only the run itself is signalled.
+-            if os.getpgid(pid) == pid:
+-                os.killpg(pid, signal.SIGINT)
+-            else:
+-                os.kill(pid, signal.SIGINT)
+-        except ProcessLookupError:
+-            process = None
++        if IS_WINDOWS:
++            # Windows support: no process-group SIGINT, so end the run's process tree.
++            if not stop_tree(pid):
++                process = None
++        else:
++            try:
++                # A detached run leads its own process group, so the agent CLIs it started
++                # stop with it. Otherwise the group can include whatever launched the run (a
++                # shell, an agent), so only the run itself is signalled.
++                if os.getpgid(pid) == pid:
++                    os.killpg(pid, signal.SIGINT)
++                else:
++                    os.kill(pid, signal.SIGINT)
++            except ProcessLookupError:
++                process = None
+     ctx.out(
+         {
+             "name": root.name,
+diff --git a/harness2/core/proposer.py b/harness2/core/proposer.py
+index 5c2d23a..82bdab2 100644
+--- a/harness2/core/proposer.py
++++ b/harness2/core/proposer.py
+@@ -39,7 +39,9 @@ from ..substrate.codex import CodexSubstrate, parse_items_text
+ from . import events
+ from .spec import ChannelSpec
+ 
+-SYSTEM_ARG_MAX = 120_000
++from .._winsupport import IS_WINDOWS, WINDOWS_ARG_MAX, run_tree
++
++SYSTEM_ARG_MAX = WINDOWS_ARG_MAX if IS_WINDOWS else 120_000
+ 
+ 
+ MAX_CONCURRENCY = 2
+@@ -250,7 +252,7 @@ class Proposer:
+                 ]
+             else:
+                 cmd += ["--append-system-prompt", system]
+-        p = subprocess.run(
++        p = run_tree(  # Windows support: kill the tree on timeout
+             cmd,
+             input=stdin,
+             cwd=cwd,
+@@ -285,7 +287,7 @@ class Proposer:
+                 f"model_reasoning_effort = {json.dumps(self.spec.effort)}\n"
+             )
+             (home / "config.toml").write_text(config, encoding="utf-8")
+-        p = subprocess.run(
++        p = run_tree(  # Windows support: kill the tree on timeout
+             [
+                 *self._bin(),
+                 "exec",
+@@ -354,7 +356,7 @@ class Proposer:
+         ]
+         if self.spec.effort:
+             cmd += ["--variant", self.spec.effort]
+-        p = subprocess.run(
++        p = run_tree(  # Windows support: kill the tree on timeout
+             cmd,
+             cwd=cwd,
+             env=env,
+@@ -587,7 +589,7 @@ def _call_fingerprint(
+             for p in sorted(root.rglob("*")):
+                 if not p.is_file() or "__pycache__" in p.parts:
+                     continue
+-                h.update(str(p.relative_to(root)).encode("utf-8", errors="replace"))
++                h.update(p.relative_to(root).as_posix().encode("utf-8", errors="replace"))
+                 h.update(b"\0")
+                 try:
+                     with p.open("rb") as fh:
+diff --git a/harness2/core/runmark.py b/harness2/core/runmark.py
+index b4d58ed..7a49167 100644
+--- a/harness2/core/runmark.py
++++ b/harness2/core/runmark.py
+@@ -66,7 +66,7 @@ def fingerprint(harness_dir: Path | None) -> str:
+     for p in sorted(root.rglob("*")):
+         if not p.is_file() or p.name == MARK or _ignored(p):
+             continue
+-        h.update(str(p.relative_to(root)).encode())
++        h.update(p.relative_to(root).as_posix().encode())
+         h.update(b"\0")
+         try:
+             h.update(p.read_bytes())
+diff --git a/harness2/core/schedule.py b/harness2/core/schedule.py
+index 87d853d..bcaaeed 100644
+--- a/harness2/core/schedule.py
++++ b/harness2/core/schedule.py
+@@ -290,41 +290,37 @@ def _write_summary(summary_path: Path, res: TaskResult) -> None:
+ 
+     Modes may be written by separate processes, so records accumulate per mode.
+     """
+-    import fcntl
++    from .._winsupport import exclusive_lock
+ 
+     lock = summary_path.with_suffix(".lock")
+-    with open(lock, "w") as lf:
+-        fcntl.flock(lf, fcntl.LOCK_EX)
+-        try:
+-            merged = res.to_dict()
+-            if summary_path.is_file():
+-                old = _load_old(summary_path)
+-                for key in ("modes", "selections"):
+-                    prev = _modes_of(old) if key == "modes" else dict(old.get(key) or {})
+-                    prev.update(merged.get(key) or {})
+-                    merged[key] = prev
+-
+-                merged["errors"] = list(merged.get("errors") or [])
+-                seen = {json.dumps(e, sort_keys=True, default=str) for e in merged["errors"]}
+-                for e in old.get("errors") or []:
+-                    if e == "no base rollout produced anything" and res.status in ("ok", "partial"):
+-                        continue
+-                    mode = str(e).partition(":")[0]
+-                    if (
+-                        (res.modes.get(mode) or {}).get("ok")
+-                        and (res.selections.get(mode) or {}).get("ok")
+-                        and (res.selections.get(mode) or {}).get("chosen_label")
+-                    ):
+-                        continue
+-                    if json.dumps(e, sort_keys=True, default=str) not in seen:
+-                        merged["errors"].append(e)
+-                if merged.get("status") in ("ok", "partial"):
+-                    merged["status"] = _merged_status(merged)
+-            tmp = summary_path.with_suffix(".json.tmp")
+-            tmp.write_text(json.dumps(merged, indent=2, default=str))
+-            os.replace(tmp, summary_path)
+-        finally:
+-            fcntl.flock(lf, fcntl.LOCK_UN)
++    with open(lock, "w") as lf, exclusive_lock(lf):
++        merged = res.to_dict()
++        if summary_path.is_file():
++            old = _load_old(summary_path)
++            for key in ("modes", "selections"):
++                prev = _modes_of(old) if key == "modes" else dict(old.get(key) or {})
++                prev.update(merged.get(key) or {})
++                merged[key] = prev
++
++            merged["errors"] = list(merged.get("errors") or [])
++            seen = {json.dumps(e, sort_keys=True, default=str) for e in merged["errors"]}
++            for e in old.get("errors") or []:
++                if e == "no base rollout produced anything" and res.status in ("ok", "partial"):
++                    continue
++                mode = str(e).partition(":")[0]
++                if (
++                    (res.modes.get(mode) or {}).get("ok")
++                    and (res.selections.get(mode) or {}).get("ok")
++                    and (res.selections.get(mode) or {}).get("chosen_label")
++                ):
++                    continue
++                if json.dumps(e, sort_keys=True, default=str) not in seen:
++                    merged["errors"].append(e)
++            if merged.get("status") in ("ok", "partial"):
++                merged["status"] = _merged_status(merged)
++        tmp = summary_path.with_suffix(".json.tmp")
++        tmp.write_text(json.dumps(merged, indent=2, default=str))
++        os.replace(tmp, summary_path)
+ 
+ 
+ def _resolve_libraries(
+diff --git a/harness2/core/tree.py b/harness2/core/tree.py
+index 45cc726..9b5ed3b 100644
+--- a/harness2/core/tree.py
++++ b/harness2/core/tree.py
+@@ -148,7 +148,7 @@ def read_tree(surface: SurfaceSpec, d: Path | str, *, rejected: list[str] | None
+     for p in sorted(d.rglob("*")):
+         if not p.is_file() or "__pycache__" in p.parts:
+             continue
+-        rel = str(p.relative_to(d))
++        rel = p.relative_to(d).as_posix()  # Windows support: POSIX separators
+         if rel in stubs:
+             continue
+         if not is_allowed(surface, rel):
+@@ -177,7 +177,7 @@ def write_tree(surface: SurfaceSpec, tree: Tree, dest: Path | str, *, stubs: boo
+     for p in sorted(dest.rglob("*"), reverse=True):
+         if not p.is_file():
+             continue
+-        rel = str(p.relative_to(dest))
++        rel = p.relative_to(dest).as_posix()  # Windows support: POSIX separators
+         if is_allowed(surface, rel) or rel in stub_set:
+             p.unlink()
+     for a in surface.always_on:
+diff --git a/harness2/providers.py b/harness2/providers.py
+index f17b7ba..ea24e0f 100644
+--- a/harness2/providers.py
++++ b/harness2/providers.py
+@@ -24,6 +24,7 @@ from dataclasses import dataclass
+ from pathlib import Path
+ from urllib.parse import urlsplit
+ 
++from ._winsupport import resolve_argv as _resolve_argv
+ from .settings import ConfigError, state_dir
+ 
+ PROVIDER_TYPES = ("anthropic", "openai", "vertex", "bedrock", "claude-login", "chatgpt-login")
+@@ -65,7 +66,7 @@ def codex_logged_in(home: Path) -> bool:
+     try:
+         return (
+             subprocess.run(
+-                ["codex", "login", "status"],
++                _resolve_argv(["codex", "login", "status"]),  # Windows support
+                 env={
+                     **{
+                         k: v
+@@ -224,7 +225,7 @@ def check(p: Provider) -> list[str]:
+     if p.type == "claude-login":
+         try:
+             result = subprocess.run(
+-                ["claude", "auth", "status"],
++                _resolve_argv(["claude", "auth", "status"]),  # Windows support
+                 env={k: v for k, v in os.environ.items() if k not in STRIP_ENV},
+                 stdin=subprocess.DEVNULL,
+                 stdout=subprocess.DEVNULL,
+diff --git a/harness2/suite.py b/harness2/suite.py
+index 60a1330..3a7262a 100644
+--- a/harness2/suite.py
++++ b/harness2/suite.py
+@@ -31,6 +31,7 @@ import warnings
+ from dataclasses import replace
+ from pathlib import Path
+ 
++from ._winsupport import run_tree
+ from . import providers, workspace
+ from .core import events, runmark, tree
+ from .core.library import slug
+@@ -467,7 +468,7 @@ class GenericAdapter:
+                         (run_dir / "stream.jsonl").open("wb") as stdout,
+                         (run_dir / "stderr.log").open("wb") as stderr,
+                     ):
+-                        exit_code = subprocess.run(
++                        exit_code = run_tree(  # Windows support: kill the tree on timeout
+                             argv,
+                             cwd=ws,
+                             env=env,
+@@ -504,6 +505,7 @@ class GenericAdapter:
+                 (run_dir / "deliverable.patch").write_text(
+                     workspace.diff_since(ws, base, (*self.substrate.NATIVE_PATHS, ".harness2")),
+                     encoding="utf-8",
++                    newline="",  # Windows support: keep the patch's line endings byte-exact
+                 )
+             if (ws / "output").is_dir():
+                 shutil.copytree(ws / "output", run_dir / "output")
+@@ -620,7 +622,7 @@ class GenericAdapter:
+             with self._workspace(task_id, config) as ws:
+                 if config["workspace"] == "project":
+                     try:
+-                        workspace.apply_patch(ws, (run_dir / "deliverable.patch").read_text())
++                        workspace.apply_patch(ws, (run_dir / "deliverable.patch").read_bytes().decode("utf-8"))
+                     except (OSError, subprocess.CalledProcessError):
+                         return None
+                 elif (run_dir / "output").is_dir():
+@@ -628,7 +630,7 @@ class GenericAdapter:
+                 if (task_dir / "check").is_dir():
+                     shutil.copytree(task_dir / "check", ws / "check", dirs_exist_ok=True)
+                 try:
+-                    process = subprocess.run(
++                    process = run_tree(  # Windows support: kill the tree on timeout
+                         config["check"],
+                         shell=True,
+                         cwd=ws,
+diff --git a/harness2/workspace.py b/harness2/workspace.py
+index ff233f0..f221df0 100644
+--- a/harness2/workspace.py
++++ b/harness2/workspace.py
+@@ -103,13 +103,13 @@ def diff_since(ws: Path, base: str, exclude: Sequence[str]) -> str:
+         p.replace(":(", ":(exclude,", 1) if p.startswith(":(") else f":(exclude){p}"
+         for p in exclude
+     ]
++    # Windows support: bytes, not text mode, so no newline translation touches the patch.
+     return subprocess.run(
+         ["git", "diff", "--cached", "--binary", base, "--", ".", *pathspecs],
+         cwd=ws,
+         check=True,
+         capture_output=True,
+-        text=True,
+-    ).stdout
++    ).stdout.decode("utf-8")
+ 
+ 
+ def apply_patch(ws: Path, patch: str) -> None:
+@@ -117,8 +117,7 @@ def apply_patch(ws: Path, patch: str) -> None:
+         subprocess.run(
+             ["git", "apply", "--whitespace=nowarn"],
+             cwd=ws,
+-            input=patch,
+-            text=True,
++            input=patch.encode("utf-8"),  # Windows support: bytes keep the patch byte-exact
+             check=True,
+             capture_output=True,
+         )

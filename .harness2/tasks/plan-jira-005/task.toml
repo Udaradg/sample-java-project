@@ -1,0 +1,6 @@
+domain = "story-analysis"
+split = "train"
+workspace = "project"
+deliverable = "diff"
+check = "node check/run.js"
+timeout = 1800

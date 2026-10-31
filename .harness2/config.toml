@@ -1,0 +1,34 @@
+# Harness² project settings for the brownfield pipeline PoC.
+# `harness2 config show --origin` prints the resolved values and where each comes from.
+# Machine-specific settings (the path to claude.exe) live in ~/.config/harness2/config.toml,
+# written by tools/harness2/install-windows.ps1.
+
+[executor]
+# The agent that does the work: Claude Code on your Claude subscription.
+name = "claude"
+model = "claude-login/claude-sonnet-5-5"
+effort = "medium"
+# One story-analysis run takes a few minutes; 30 minutes is a generous ceiling.
+timeout = 1800
+
+[improver]
+# The agent that studies the runs and proposes harness edits (also selector and reflector).
+channel = "claude"
+model = "claude-login/claude-opus-5-5"
+effort = "high"
+steer = "@.harness2/steer.md"
+
+[paths]
+# Harness files live at the repo root: CLAUDE.md and .claude/ (agents, skills, scripts, hooks).
+harness = "."
+
+[suite]
+work = "Plan JIRA stories for a Spring Boot employee service with a multi-agent brownfield pipeline (Claude Code agents and skills in .claude/, canonical specs and scripts in .github/)."
+
+[run]
+# Subscription-friendly: few sessions at once, and a hard ceiling on model calls per run.
+k = 1
+workers = 1
+phase_width = 2
+proposer_concurrency = 2
+max_calls = 40
