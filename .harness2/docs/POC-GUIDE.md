@@ -27,6 +27,9 @@ can be graded objectively.
 
 ## How it works
 
+A one-page overview for presenting (flow diagram, every command, Harness² vs Harness² CLI) is
+in [HARNESS2-DIAGRAMS.md](HARNESS2-DIAGRAMS.md).
+
 For each training task, Harness²:
 
 1. runs the agent with the current harness and records everything it does;
@@ -88,6 +91,7 @@ Upstream harness2-cli is POSIX-only. On Windows it fails in these places, all fi
 | long system prompts exceed the Windows command-line limit | send them on stdin |
 | `harness2 stop` uses POSIX process groups | `taskkill /T` |
 | `eval --split test` skips held-out tasks the run did not train on (upstream bug, any OS) | include that split's tasks |
+| Claude Code's auto-memory for this repo (`~/.claude/projects/<repo>/memory`) is loaded into every rollout, so personal notes leak into the agent under test (upstream bug, any OS) | runs set `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` |
 
 Verified on Windows 11: the built-in demo, a real run on a toy repository (run, improver,
 selection, lesson, final harness), `judge`, `report` and `eval` on a held-out task. Upstream's
@@ -100,14 +104,17 @@ wrapper, because `cmd.exe` cuts multi-line arguments at the first line break.
 ## Running it
 
 ```powershell
-# 1. Refine the harness on the 3 training stories (runs in the background)
-harness2 run --split train --detach
-harness2 status --watch               # progress, spend, which harness each task picked
+# 1. Refine the harness on the 3 training stories (1-2 hours; keep this terminal open)
+harness2 run --split train
+harness2 status --watch               # in a second terminal: progress, spend, picks
+# On Windows, prefer this foreground run: `--detach` is untested here, and closing the
+# terminal can end a detached run (rerunning the same command resumes it).
 
 # 2. Grade what happened
 harness2 judge                        # grade the plans the refined harnesses produced
-harness2 judge --bases                # grade the plans of the starting harness
-harness2 report                       # pass rates side by side
+harness2 report                       # average grade of those plans
+harness2 --json judge --bases         # per-task grades of the starting harness, for comparison
+# (report averages judge only; the clean before/after table is `harness2 eval`, below)
 
 # 3. Review the proposed harness
 harness2 diff                         # the final harness vs. today's .claude/ files
@@ -129,10 +136,12 @@ JIRA-006 is a **held-out** story: no training run sees it. Compare the starting 
 final harness on it:
 
 ```powershell
-harness2 eval --split test --repeat 3   # 3 runs per harness on JIRA-006 = 6 agent runs
+harness2 eval --split test --repeat 3    # 3 runs per harness on JIRA-006 = 6 agent runs
+harness2 eval --split train --repeat 1   # optional: the same comparison on the 3 training stories
 ```
 
-`eval` prints the pass rate of each harness on the grader's 9 checks. A better final harness on
+`eval` prints the pass rate of each harness on the grader's 9 checks, start vs. final, side by
+side. A better final harness on
 a story it never trained on is the evidence that the improvement is general.
 
 Grader self-test, without any model call (from the repo root, on the existing JIRA-002 plan):
@@ -173,8 +182,8 @@ live.
    evidence: propose, probe, compose. Mention the Google Research paper (arXiv 2610.14224).
 4. **The run (5 min).** `harness2 status`, then open one task's `summary.json`: the base run,
    the two candidates, what changed in the agent's behavior, and the lesson it wrote.
-5. **The result (4 min).** `harness2 report` (before vs. after on the training stories) and the
-   `eval` output on the held-out story JIRA-006.
+5. **The result (4 min).** The `eval` tables: starting vs. final harness on the training
+   stories and on the held-out story JIRA-006.
 6. **Control (3 min).** `harness2 diff`, then `consolidated/parallel/notes.md`: every change is
    explained and nothing is applied without review. Changes it rejected are listed too.
 

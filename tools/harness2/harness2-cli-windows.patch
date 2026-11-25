@@ -490,7 +490,7 @@ index 45cc726..9b5ed3b 100644
              p.unlink()
      for a in surface.always_on:
 diff --git a/harness2/providers.py b/harness2/providers.py
-index f17b7ba..ea24e0f 100644
+index f17b7ba..f97c40c 100644
 --- a/harness2/providers.py
 +++ b/harness2/providers.py
 @@ -24,6 +24,7 @@ from dataclasses import dataclass
@@ -510,7 +510,19 @@ index f17b7ba..ea24e0f 100644
                  env={
                      **{
                          k: v
-@@ -224,7 +225,7 @@ def check(p: Provider) -> list[str]:
+@@ -96,7 +97,10 @@ def split_model(ref: str) -> tuple[str, str]:
+ 
+ def claude_env(p: Provider) -> dict[str, str]:
+     if p.type == "claude-login":
+-        return {}
++        # Isolation fix: a login run uses your own ~/.claude, so Claude Code would load the
++        # project's auto-memory (notes about you, in ~/.claude/projects/<repo>/memory) into
++        # every rollout and improver session. Keep it out of the harness being measured.
++        return {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
+     if p.type == "chatgpt-login":
+         raise ConfigError("Claude Code cannot use a ChatGPT login.")
+     if p.type == "anthropic":
+@@ -224,7 +228,7 @@ def check(p: Provider) -> list[str]:
      if p.type == "claude-login":
          try:
              result = subprocess.run(
