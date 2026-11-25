@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="55" y="68" font-size="36" font-weight="700" fill="#0f172a">Harness² at a glance</text>
+  <text x="55" y="104" font-size="19" fill="#475569">It trains our agent's instructions on real stories, measures the result, and you decide.</text>
+
+  <!-- Column headers -->
+  <g font-weight="700">
+    <circle cx="70" cy="146" r="14" fill="#0f172a"/><text x="70" y="151.5" font-size="15" fill="#fff" text-anchor="middle">1</text>
+    <text x="92" y="152" font-size="17" fill="#0f172a" letter-spacing="1.5">PREPARE</text>
+    <circle cx="330" cy="146" r="14" fill="#0f172a"/><text x="330" y="151.5" font-size="15" fill="#fff" text-anchor="middle">2</text>
+    <text x="352" y="152" font-size="17" fill="#0f172a" letter-spacing="1.5">TRAIN</text>
+    <text x="430" y="152" font-size="15" fill="#64748b" font-weight="600" font-family="Consolas, monospace">harness2 run</text>
+    <circle cx="960" cy="146" r="14" fill="#0f172a"/><text x="960" y="151.5" font-size="15" fill="#fff" text-anchor="middle">3</text>
+    <text x="982" y="152" font-size="17" fill="#0f172a" letter-spacing="1.5">MEASURE</text>
+    <circle cx="1310" cy="146" r="14" fill="#0f172a"/><text x="1310" y="151.5" font-size="15" fill="#fff" text-anchor="middle">4</text>
+    <text x="1332" y="152" font-size="17" fill="#0f172a" letter-spacing="1.5">DECIDE</text>
+  </g>
+
+  <!-- Panels -->
+  <rect x="55" y="180" width="230" height="680" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="315" y="180" width="600" height="680" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="945" y="180" width="320" height="680" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="1295" y="180" width="250" height="680" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- Arrows between stages -->
+  <g>
+    <circle cx="300" cy="520" r="13" fill="#0f172a"/><path d="M294,520 L305,520 M300,515 L305,520 L300,525" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="930" cy="520" r="13" fill="#0f172a"/><path d="M924,520 L935,520 M930,515 L935,520 L930,525" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1280" cy="520" r="13" fill="#0f172a"/><path d="M1274,520 L1285,520 M1280,515 L1285,520 L1280,525" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 1 PREPARE -->
+  <g font-size="14.5">
+    <g filter="url(#sh)"><rect x="72" y="204" width="196" height="100" rx="12" fill="#fff" stroke="#e2e8f0"/></g>
+    <rect x="72" y="204" width="6" height="100" rx="3" fill="#64748b"/>
+    <text x="92" y="232" font-size="17" font-weight="700" fill="#0f172a">task.md</text>
+    <text x="92" y="256" fill="#475569">The request we give</text>
+    <text x="92" y="274" fill="#475569">the agent</text>
+    <text x="92" y="294" font-size="12.5" font-style="italic" fill="#64748b">e.g. “Plan JIRA-003.”</text>
+    <g filter="url(#sh)"><rect x="72" y="318" width="196" height="92" rx="12" fill="#fff" stroke="#e2e8f0"/></g>
+    <rect x="72" y="318" width="6" height="92" rx="3" fill="#64748b"/>
+    <text x="92" y="346" font-size="17" font-weight="700" fill="#0f172a">JIRA stories</text>
+    <text x="92" y="370" fill="#475569">003, 004, 005 to train</text>
+    <text x="92" y="389" fill="#475569">006 to test</text>
+    <g filter="url(#sh)"><rect x="72" y="424" width="196" height="92" rx="12" fill="#fff" stroke="#e2e8f0"/></g>
+    <rect x="72" y="424" width="6" height="92" rx="3" fill="#2563eb"/>
+    <text x="92" y="452" font-size="17" font-weight="700" fill="#0f172a">Old instructions</text>
+    <text x="92" y="476" fill="#475569">What the agent reads</text>
+    <text x="92" y="495" fill="#475569">today (.claude/)</text>
+    <g filter="url(#sh)"><rect x="72" y="530" width="196" height="140" rx="12" fill="#fff" stroke="#e2e8f0"/></g>
+    <rect x="72" y="530" width="6" height="140" rx="3" fill="#ea580c"/>
+    <text x="92" y="558" font-size="17" font-weight="700" fill="#0f172a">steer.md</text>
+    <text x="92" y="582" fill="#475569">One note for the coach:</text>
+    <text x="92" y="601" fill="#475569">what good work is.</text>
+    <text x="92" y="626" font-size="12.5" font-style="italic" fill="#c2410c">“A good plan uses real names</text>
+    <text x="92" y="644" font-size="12.5" font-style="italic" fill="#c2410c">and never changes code.”</text>
+    <text x="92" y="662" font-size="12" fill="#64748b">Added to every coach prompt</text>
+    <g filter="url(#sh)"><rect x="72" y="684" width="196" height="112" rx="12" fill="#fff" stroke="#e2e8f0"/></g>
+    <rect x="72" y="684" width="6" height="112" rx="3" fill="#16a34a"/>
+    <text x="92" y="712" font-size="17" font-weight="700" fill="#0f172a">Grader</text>
+    <text x="92" y="736" fill="#475569">A script or a prompt,</text>
+    <text x="92" y="755" fill="#475569">plus hidden answers</text>
+    <text x="92" y="780" font-size="12.5" font-style="italic" fill="#15803d">used only to measure</text>
+  </g>
+
+  <!-- 2 TRAIN -->
+  <text x="615" y="206" font-size="14" fill="#64748b" text-anchor="middle" font-style="italic">One story at a time: 003 → 004 → 005. Lessons carry over.</text>
+
+  <path d="M732,262 C792,265 802,322 794,372" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ar)"/>
+  <path d="M794,468 C802,532 792,582 736,586" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ar)"/>
+  <path d="M496,590 C438,588 428,522 438,470" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ar)"/>
+  <path d="M438,372 C428,302 448,262 496,258" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <text x="615" y="408" font-size="34" fill="#94a3b8" text-anchor="middle">↻</text>
+  <text x="615" y="436" font-size="14.5" font-weight="700" fill="#475569" text-anchor="middle">Repeat for</text>
+  <text x="615" y="455" font-size="14.5" font-weight="700" fill="#475569" text-anchor="middle">each story</text>
+
+  <!-- top: base -->
+  <g filter="url(#sh)"><rect x="500" y="218" width="230" height="86" rx="12" fill="#fff" stroke="#bfdbfe"/></g>
+  <rect x="500" y="218" width="6" height="86" rx="3" fill="#2563eb"/>
+  <text x="520" y="248" font-size="17" font-weight="700" fill="#0f172a">Agent tries the story</text>
+  <text x="520" y="272" font-size="14.5" fill="#475569">with the old instructions</text>
+  <text x="520" y="292" font-size="13" fill="#2563eb" font-weight="700" letter-spacing="1">BASE</text>
+
+  <!-- right: coach writes fixes -->
+  <g filter="url(#sh)"><rect x="670" y="376" width="230" height="92" rx="12" fill="#fff" stroke="#fed7aa"/></g>
+  <rect x="670" y="376" width="6" height="92" rx="3" fill="#ea580c"/>
+  <text x="690" y="404" font-size="17" font-weight="700" fill="#0f172a">Coach writes 2 fixes</text>
+  <text x="690" y="428" font-size="14" fill="#475569"><tspan font-weight="700" fill="#0f766e">INV</tspan>  a habit for any project</text>
+  <text x="690" y="451" font-size="14" fill="#475569"><tspan font-weight="700" fill="#be185d">DOM</tspan>  this project's facts</text>
+
+  <!-- bottom: agent tries each fix -->
+  <g filter="url(#sh)"><rect x="500" y="542" width="230" height="86" rx="12" fill="#fff" stroke="#bfdbfe"/></g>
+  <rect x="500" y="542" width="6" height="86" rx="3" fill="#2563eb"/>
+  <text x="520" y="572" font-size="17" font-weight="700" fill="#0f172a">Agent tries each fix</text>
+  <text x="520" y="596" font-size="14.5" fill="#475569">on the same story</text>
+  <text x="520" y="616" font-size="13" fill="#2563eb" font-weight="700" letter-spacing="1">INV1 · DOM1</text>
+
+  <!-- left: coach keeps what helped -->
+  <g filter="url(#sh)"><rect x="330" y="376" width="230" height="92" rx="12" fill="#fff" stroke="#fed7aa"/></g>
+  <rect x="330" y="376" width="6" height="92" rx="3" fill="#ea580c"/>
+  <text x="350" y="404" font-size="16" font-weight="700" fill="#0f172a">Coach keeps what helped</text>
+  <text x="350" y="428" font-size="14.5" fill="#475569"><tspan font-weight="700" fill="#ea580c">AGG</tspan>  combine the best</text>
+  <text x="350" y="451" font-size="14.5" fill="#475569"><tspan font-weight="700" fill="#ea580c">LESSON</tspan>  note for next story</text>
+
+  <!-- final -->
+  <path d="M615,630 L615,658" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="628" y="650" font-size="13.5" fill="#6d28d9" font-weight="600">after all stories</text>
+  <g filter="url(#sh)"><rect x="340" y="662" width="550" height="62" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/></g>
+  <text x="362" y="688" font-size="17" font-weight="700" fill="#0f172a"><tspan fill="#7c3aed">FINAL</tspan>  New instructions</text>
+  <text x="362" y="711" font-size="14.5" fill="#475569">Only what helped across all stories. Not applied yet.</text>
+
+  <!-- INV vs DOM examples -->
+  <g filter="url(#sh)"><rect x="335" y="738" width="560" height="108" rx="12" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <line x1="615" y1="752" x2="615" y2="832" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="352" y="765" font-size="15" font-weight="700" fill="#0f766e">INV · Invariant <tspan font-weight="400" fill="#64748b" font-size="13.5">any project</tspan></text>
+  <text x="352" y="791" font-size="13.5" fill="#334155">• Read the story before planning.</text>
+  <text x="352" y="814" font-size="13.5" fill="#334155">• Check old tests before changes.</text>
+  <text x="632" y="765" font-size="15" font-weight="700" fill="#be185d">DOM · Domain <tspan font-weight="400" fill="#64748b" font-size="13.5">this project only</tspan></text>
+  <text x="632" y="791" font-size="13.5" fill="#334155">• Stories are in docs/agent_output/.</text>
+  <text x="632" y="814" font-size="13.5" fill="#334155">• Search here ignores capital letters.</text>
+
+  <!-- 3 MEASURE: Score -->
+  <g filter="url(#sh)"><rect x="962" y="204" width="286" height="386" rx="14" fill="#fff" stroke="#bbf7d0"/></g>
+  <rect x="962" y="204" width="6" height="386" rx="3" fill="#16a34a"/>
+  <text x="984" y="240" font-size="20" font-weight="700" fill="#0f172a">Score</text>
+  <rect x="1064" y="221" width="160" height="26" rx="13" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="1144" y="239" font-size="13.5" fill="#15803d" text-anchor="middle" font-family="Consolas, monospace">harness2 judge</text>
+  <text x="984" y="272" font-size="14.5" fill="#334155">Checks each training plan.</text>
+  <text x="984" y="292" font-size="14.5" fill="#334155"><tspan font-weight="700">Same question</tspan>, two ways:</text>
+  <rect x="980" y="304" width="250" height="34" rx="10" fill="#f1f5f9"/>
+  <text x="1105" y="326" font-size="14.5" fill="#0f172a" font-weight="700" font-style="italic" text-anchor="middle">“One change per requirement?”</text>
+
+  <rect x="980" y="348" width="250" height="100" rx="10" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="996" y="371" font-size="13" font-weight="700" fill="#15803d" letter-spacing="0.5">A · SCRIPT <tspan font-weight="400" fill="#64748b" font-family="Consolas, monospace">plan-check.js</tspan></text>
+  <text x="996" y="396" font-size="13.5" fill="#0f172a" font-family="Consolas, monospace">entries == criteria</text>
+  <text x="996" y="418" font-size="14" fill="#334155">✓ = 1 point   ✗ = 0</text>
+  <text x="996" y="438" font-size="12.5" fill="#15803d" font-weight="600">No AI. Same result every time.</text>
+
+  <rect x="980" y="458" width="250" height="118" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="996" y="481" font-size="13" font-weight="700" fill="#b45309" letter-spacing="0.5">B · PROMPT <tspan font-weight="400" fill="#64748b" font-family="Consolas, monospace">rubric.md</tspan></text>
+  <text x="996" y="505" font-size="14" fill="#0f172a" font-style="italic">The plan has one change for</text>
+  <text x="996" y="523" font-size="14" fill="#0f172a" font-style="italic">each acceptance criterion.</text>
+  <text x="996" y="547" font-size="14" fill="#334155">An <tspan font-weight="700">AI model</tspan> scores it,</text>
+  <text x="996" y="566" font-size="12.5" fill="#b45309" font-weight="600">e.g. Claude Opus ([judge] model)</text>
+
+  <!-- 3 MEASURE: Test -->
+  <g filter="url(#sh)"><rect x="962" y="606" width="286" height="240" rx="14" fill="#fff" stroke="#bbf7d0"/></g>
+  <rect x="962" y="606" width="6" height="240" rx="3" fill="#16a34a"/>
+  <text x="984" y="640" font-size="20" font-weight="700" fill="#0f172a">Test</text>
+  <rect x="1064" y="621" width="160" height="26" rx="13" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="1144" y="639" font-size="13.5" fill="#15803d" text-anchor="middle" font-family="Consolas, monospace">harness2 eval</text>
+  <text x="984" y="670" font-size="14.5" fill="#334155">A new story, never seen: <tspan font-weight="700">JIRA-006</tspan></text>
+  <rect x="984" y="684" width="242" height="34" rx="10" fill="#eff6ff"/>
+  <text x="1000" y="706" font-size="14.5" fill="#1e3a8a">Agent × 3 · <tspan font-weight="700">old</tspan> instructions</text>
+  <rect x="984" y="724" width="242" height="34" rx="10" fill="#eff6ff"/>
+  <text x="1000" y="746" font-size="14.5" fill="#1e3a8a">Agent × 3 · <tspan font-weight="700">new</tspan> instructions</text>
+  <text x="984" y="784" font-size="14.5" fill="#334155">The grader scores all 6:</text>
+  <text x="984" y="814" font-size="18" font-weight="700" fill="#15803d">START  vs  FINAL</text>
+
+  <!-- 4 DECIDE -->
+  <g filter="url(#sh)"><rect x="1312" y="204" width="216" height="100" rx="14" fill="#fff" stroke="#ddd6fe"/></g>
+  <rect x="1312" y="204" width="6" height="100" rx="3" fill="#7c3aed"/>
+  <text x="1332" y="238" font-size="19" font-weight="700" fill="#0f172a">Review</text>
+  <text x="1332" y="264" font-size="13.5" fill="#6d28d9" font-family="Consolas, monospace">harness2 diff</text>
+  <text x="1332" y="289" font-size="14.5" fill="#475569">Read what changed</text>
+
+  <path d="M1420,306 L1420,334" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)"><rect x="1312" y="338" width="216" height="80" rx="40" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/></g>
+  <text x="1420" y="372" font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">Is new better?</text>
+  <text x="1420" y="398" font-size="14.5" fill="#6d28d9" text-anchor="middle">FINAL higher than START</text>
+
+  <path d="M1420,420 L1420,452" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="1432" y="442" font-size="14" fill="#15803d" font-weight="700">yes</text>
+
+  <g filter="url(#sh)"><rect x="1312" y="456" width="216" height="140" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/></g>
+  <text x="1332" y="490" font-size="19" font-weight="700" fill="#0f172a">Apply</text>
+  <text x="1332" y="515" font-size="13.5" fill="#15803d" font-family="Consolas, monospace">harness2 apply</text>
+  <text x="1332" y="544" font-size="14.5" fill="#334155">The agent now uses</text>
+  <text x="1332" y="564" font-size="14.5" fill="#334155">the new instructions.</text>
+  <text x="1332" y="585" font-size="13" fill="#15803d" font-weight="600">Harness² is not needed.</text>
+
+  <g filter="url(#sh)"><rect x="1312" y="616" width="216" height="74" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/></g>
+  <text x="1332" y="646" font-size="17" font-weight="700" fill="#0f172a">If not</text>
+  <text x="1332" y="672" font-size="14.5" fill="#475569">Keep the old instructions</text>
+
+  <text x="1420" y="740" font-size="13" fill="#64748b" text-anchor="middle" font-style="italic">You always decide.</text>
+
+  <!-- Legend -->
+  <g font-size="15" fill="#334155">
+    <rect x="140" y="892" width="16" height="16" rx="4" fill="#2563eb"/><text x="164" y="905"><tspan font-weight="700">Agent</tspan>  Claude Sonnet · does the work</text>
+    <rect x="510" y="892" width="16" height="16" rx="4" fill="#ea580c"/><text x="534" y="905"><tspan font-weight="700">Coach</tspan>  Claude Opus · improves the instructions</text>
+    <rect x="945" y="892" width="16" height="16" rx="4" fill="#16a34a"/><text x="969" y="905"><tspan font-weight="700">Grader</tspan>  script or AI judge · gives scores</text>
+    <rect x="1300" y="892" width="16" height="16" rx="4" fill="#7c3aed"/><text x="1324" y="905"><tspan font-weight="700">You</tspan>  review and decide</text>
+  </g>
+
+  <!-- Long names -->
+  <rect x="140" y="930" width="1320" height="42" rx="21" fill="#f1f5f9"/>
+  <text x="800" y="957" font-size="15" fill="#334155" text-anchor="middle"><tspan font-weight="700">Long names:</tspan>   BASE = Baseline   ·   INV = Invariant   ·   DOM = Domain   ·   AGG = Aggregate   ·   LESSON = Experience   ·   FINAL = Consolidation</text>
+</svg>

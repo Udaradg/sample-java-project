@@ -11,34 +11,23 @@ The model does not change, and nothing is applied until we review it.
 
 ## The flow
 
-```mermaid
-flowchart TD
-    A["1. Check setup<br/>harness2 doctor"] --> B["2. Preview the cost<br/>harness2 run --dry-run"]
-    B --> C["3. Train on JIRA-003, 004, 005<br/>harness2 run --split train"]
-    C --> S1
+![Harness² at a glance](harness2-overview.svg)
 
-    subgraph TRAIN["Training layer: the same loop repeats for each training story"]
-        direction TB
-        subgraph LOOP["One story, for example JIRA-003"]
-            S1["a. Our Claude Code harness agent<br/>does the task<br/>with today's instructions"] --> S2["b. Harness² coach agent<br/>studies what happened<br/>and writes improved instructions"]
-            S2 --> S3["c. Our Claude Code harness agent<br/>does the task again<br/>with the improved instructions"]
-            S3 --> S4["d. Harness² coach agent<br/>keeps what helped<br/>and saves a lesson for the next story"]
-        end
-        S4 -->|"lesson"| J4["JIRA-004<br/>same loop, starts with the lesson"]
-        J4 -->|"lessons"| J5["JIRA-005<br/>same loop, starts with both lessons"]
-    end
+## How the coach improves the instructions
 
-    J5 --> F["New instructions<br/>combined from all 3 stories, not applied yet"]
-    F --> G["4. Score the training plans<br/>harness2 judge + report"]
-    F --> H["5. Old vs new on an unseen story<br/>harness2 eval --split test"]
-    T6["JIRA-006<br/>never used in training"] --> H
-    G --> I["6. Review the changes<br/>harness2 diff"]
-    H --> I
-    I --> K{"Better?"}
-    K -->|yes| L["7. Apply<br/>harness2 apply"]
-    K -->|no| M["Keep the current instructions"]
-    L --> N["Normal work<br/>our Claude Code harness agents<br/>run on their own,<br/>Harness² is not needed"]
-```
+Think of the instructions as a **rule card**. The agent reads the card before it works.
+The coach makes the card better, one story at a time.
+
+| | Step | What happens | Example |
+|---|---|---|---|
+| 📇 | **base** | The agent tries the story with the old card. The coach looks for mistakes. | The agent forgot to update an old test. |
+| 🛠️ | **inv** | The coach adds a **habit**: a better way to work. It would help in any project. | "Before you change something, find its old tests." |
+| 📚 | **dom** | The coach adds **knowledge** about this project. | "In this project, search ignores capital letters." |
+| 🧩 | **agg** | The agent tries both new cards. The coach keeps the lines that helped and drops the lines that made things worse. | Both lines helped, so the card keeps both. |
+| 📒 | **lesson** | The coach writes a short note for itself. It reads the note before the next story. | "Finding old tests helped a lot." |
+| ⭐ | **final** | After all the stories, the coach keeps only the lines that helped many stories. This is the new card. | You check it, then apply it. |
+
+**In one line:** try, test, keep what works, remember it, and combine the best.
 
 ## Inside step 3: what happened on JIRA-003
 
