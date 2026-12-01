@@ -1,0 +1,1 @@
+{"story": "JIRA-004", "requiredFiles": ["src/main/java/com/example/migrationdemo/exception/GlobalExceptionHandler.java"], "hiddenTest": "HiddenAcceptanceJira004Test.java"}

@@ -1,0 +1,8 @@
+domain = "development"
+split = "train"
+workspace = "project"
+# poc/harness2-dev-fixtures: the same code, plus Approved plans for JIRA-003..006.
+ref = "7b10e58f32f1ae1ae1ddb7a97c2f25b02c5865bf"
+deliverable = "diff"
+check = "node check/run.js"
+timeout = 2400

@@ -23,7 +23,7 @@ steer = "@.harness2/steer.md"
 harness = "."
 
 [suite]
-work = "Plan JIRA stories for a Spring Boot employee service with a multi-agent brownfield pipeline (Claude Code agents and skills in .claude/, canonical specs and scripts in .github/)."
+work = "Plan and implement JIRA stories for a Spring Boot employee service with a multi-agent brownfield pipeline (Claude Code agents and skills in .claude/, canonical specs and scripts in .github/)."
 
 [run]
 # Subscription-friendly: few sessions at once, and a hard ceiling on model calls per run.
